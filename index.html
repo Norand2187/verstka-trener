@@ -27,6 +27,29 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .wrap{max-width:1040px;margin:0 auto;padding-inline:max(16px,4vw)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style>
+.tasks-view{max-width:860px;margin:0 auto;padding:6px 0 48px}
+.tasks-intro{margin:6px 0 24px}
+.tasks-intro h2{font-size:26px;line-height:1.15;margin:0 0 8px}
+.tasks-intro p{color:var(--mute);margin:0;max-width:660px;line-height:1.55}
+.task{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 24px;margin:0 0 18px}
+.task-top{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.task-badge{background:var(--band);color:#fff;font-weight:700;font-size:13px;padding:5px 14px;border-radius:999px}
+.task-kind{font-size:11px;color:var(--mute);border:1px solid var(--line);padding:4px 11px;border-radius:999px;text-transform:uppercase;letter-spacing:.05em}
+.task-title{font-size:20px;line-height:1.25;margin:0 0 10px}
+.task-desc{margin:0 0 16px;color:var(--ink);line-height:1.55}
+.task-arch{font-size:14px;color:var(--mute);margin-bottom:18px;display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.task-arch code{background:var(--soft);border:1px solid var(--line);border-radius:7px;padding:3px 10px;font-size:13px;color:var(--teal);font-weight:600}
+.task-sub{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:0 0 10px}
+.task-req{margin:0 0 20px;padding-left:22px;display:flex;flex-direction:column;gap:9px}
+.task-req li{line-height:1.5}
+.task-zones{display:flex;flex-wrap:wrap;gap:10px}
+.zone{flex:1 1 150px;background:var(--soft);border:1px dashed var(--line);border-radius:11px;padding:11px 13px;display:flex;flex-direction:column;gap:3px}
+.zone b{font-size:13px}
+.zone span{font-size:12px;color:var(--mute);line-height:1.4}
+:root[data-ui=pixel] .task,:root[data-ui=pixel] .task-badge{border-radius:4px}
+:root[data-ui=pixel] .task-badge{box-shadow:var(--pxsh)}
+</style>
 </head>
 <body>
 
@@ -94,7 +117,7 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
     <h1>Тренажёр по вёрстке сайтов</h1>
     <p>Вёрстка и прототипирование сайтов: вопросы собраны из тестов курса и материалов лекций. Порядок вопросов и вариантов ответа перемешивается при каждом запуске, ответ проверяется сразу.</p>
     <div class="pool" id="pool" role="group" aria-label="Пул вопросов"></div>
-    <nav class="tabs" id="tabs" aria-label="Разделы"><a href="#exam" data-v="exam">Экзамен</a><a href="#qa" data-v="qa">Вопрос-ответ</a><a href="#theory" data-v="theory">Теория</a></nav>
+    <nav class="tabs" id="tabs" aria-label="Разделы"><a href="#exam" data-v="exam">Экзамен</a><a href="#qa" data-v="qa">Вопрос-ответ</a><a href="#tasks" data-v="tasks">Задачи</a><a href="#theory" data-v="theory">Теория</a></nav>
   </div>
 </header>
 
@@ -738,7 +761,7 @@ let pool = store.get('pool', 'all');
 let wrongMap = store.get('wrong', {});
 let S = null;
 let confirmEnd = false;
-const VIEWS = ['exam', 'qa', 'theory'];
+const VIEWS = ['exam', 'qa', 'tasks', 'theory'];
 let view = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'exam';
 let qaQ = '', qaG = 0, qaHide = store.get('qahide', false), qaX = store.get('qax', true);
 const theoryEl = document.getElementById('theory-view');
@@ -961,12 +984,69 @@ function buildToc() {
   toc.innerHTML = h;
 }
 
+const TASKS = [
+  {
+    n: 1,
+    title: 'Коллекция: фрукты, ягоды, овощи',
+    archives: ['groups'],
+    desc: 'Существует коллекция из картинок фруктов, ягод и овощей. Картинки берутся из архива groups.',
+    req: [
+      'По нажатию на кнопку «Начать» в центральной части создаются 3 элемента с названиями групп (Фрукты, Ягоды, Овощи).',
+      'По нажатию на кнопку группы внизу выводится произвольное количество случайных неповторяющихся картинок этой группы.',
+      'Если по нажатию на какую-либо кнопку выведено ровно 5 картинок, в верхней части появляется надпись «5 картинок».'
+    ],
+    zones: [['Верхняя часть', 'надпись «5 картинок»'], ['Центр', '3 кнопки групп'], ['Низ', 'вывод случайных картинок'], ['Сбоку', 'архив для работы']]
+  },
+  {
+    n: 2,
+    title: 'Мебель и канцелярия: таблица 5×5',
+    archives: ['furniture', 'elements'],
+    desc: 'В левой части — коллекция картинок с предметами мебели и элементами канцелярии. Картинки берутся из архивов furniture и elements.',
+    req: [
+      'По нажатию на «Начать» в левом блоке выводится случайное количество предметов мебели и канцелярии в хаотичном порядке. Также создаётся таблица 5×5.',
+      'По клику на картинку в левом блоке она перемещается в таблицу по правилу: левая верхняя клетка всегда остаётся пустой; предметы мебели по очереди занимают верхний ряд; предметы канцелярии занимают левый столбец.',
+      'Если верхний ряд или левый столбец заполнены, в верхнем блоке появляется сообщение «Ряд (столбец) заполнен».'
+    ],
+    zones: [['Верхний блок', 'сообщение о заполнении'], ['Левый блок', 'архив и вывод предметов'], ['Правый блок', 'таблица 5×5']]
+  },
+  {
+    n: 3,
+    title: 'Мебель и здания: вложенные списки',
+    archives: ['building', 'furniture'],
+    desc: 'Существует список «Мебель — Здания» с вложенными подсписками. Картинки берутся из архивов building и furniture.',
+    req: [
+      'По нажатию на «Начать» выводятся списки «Здания» и «Мебель» с вложенными подсписками; списки можно сворачивать.',
+      'При клике на элементы списка в соответствующих блоках появляются нужные картинки. Парные картинки не могут стоять рядом.',
+      'При клике на кнопки «Мебель» и «Здания» блоки под ними очищаются.'
+    ],
+    zones: [['Список «Здания»', 'вложенный, сворачивается'], ['Список «Мебель»', 'вложенный, сворачивается'], ['Блоки вывода', 'картинки по клику']]
+  }
+];
+
+function renderTasks() {
+  const cards = TASKS.map(t => `
+    <article class="task">
+      <div class="task-top"><span class="task-badge">Задача ${t.n}</span><span class="task-kind">на программирование</span></div>
+      <h3 class="task-title">${esc(t.title)}</h3>
+      <p class="task-desc">${esc(t.desc)}</p>
+      <div class="task-arch">Архив картинок: ${t.archives.map(a => `<code>${esc(a)}</code>`).join('')}</div>
+      <h4 class="task-sub">Что должна делать программа</h4>
+      <ol class="task-req">${t.req.map(r => `<li>${esc(r)}</li>`).join('')}</ol>
+      <div class="task-zones" aria-label="Схема расположения блоков">${t.zones.map(z => `<div class="zone"><b>${esc(z[0])}</b><span>${esc(z[1])}</span></div>`).join('')}</div>
+    </article>`).join('');
+  app.innerHTML = `<div class="tasks-view">
+    <div class="tasks-intro"><h2>Задачи на программирование</h2><p>Отдельный тип заданий — небольшие приложения, которые нужно написать самостоятельно. Здесь даны только условия, автопроверки нет: разбирайте логику и пишите код.</p></div>
+    ${cards}
+  </div>`;
+}
+
 function render() {
   for (const a of document.querySelectorAll('#tabs a')) { if (a.dataset.v === view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
   theoryEl.hidden = view !== 'theory';
   document.body.classList.toggle('v-theory', view === 'theory');
   app.hidden = view === 'theory';
   if (view === 'theory') { setHdr('mid'); return; }
+  if (view === 'tasks') { setHdr('mid'); renderTasks(); return; }
   if (view === 'qa') { renderQA(); return; }
   if (!S) renderMenu();
   else if (S.view === 'res') renderRes();
