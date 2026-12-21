@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>try{var t=JSON.parse(localStorage.getItem("vrstq.theme"));if(t&&t!=="auto")document.documentElement.dataset.ui=t}catch(e){}</script>
+<title>Тренажёр по вёрстке сайтов</title>
+<meta name="claude:search" content="Интерактивный тренажёр для подготовки к зачёту по курсу «Вёрстка и прототипирование сайтов». Полный пробный экзамен и мини-экзамены по 8 темам: HTML, CSS, Flexbox, SVG, BEM, прототипирование, JavaScript, DOM и события. Есть раздел «Вопрос-ответ», теория с глоссарием и тёмная, светлая и пиксельная темы оформления.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study tool, calm and exact, for a student before an exam
+   IDEA the front panel of a 48-port Cisco switch: every question is a port whose LED lights green or red
+   PICTURE the port panel plus the live question card; exhibits redrawn as Packet Tracer style topologies
+   COLOUR white ground, deep network teal band #0a3d45, router teal #1a9aa0, LED green and red for right and wrong
+   TYPE IBM Plex Sans 600/700 for titles, Plex Sans text, Plex Mono for CLI exhibits
+   LAYOUT laptop: teal band with title and modes, cards grid; quiz: slim bar, panel, one column card. Phone: one column */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1618);--ink:light-dark(#0d2226,#e2eeef);--mute:light-dark(#4f6468,#9db3b6);--line:light-dark(#d3e0e2,#24393d);--card:light-dark(#ffffff,#10201f);--soft:light-dark(#eef6f6,#132729);--band:light-dark(#0a3d45,#082a30);--teal:light-dark(#137f86,#3fc1c6);--rt:#1a9aa0;--rtd:#0f6c71;--rtl:#7fd3d3;--ok:light-dark(#18804a,#4fcf8d);--okbg:light-dark(#e5f5ec,#11301f);--bad:light-dark(#c62f2f,#ff7a7a);--badbg:light-dark(#fbe8e8,#3a1717);--warn:light-dark(#a35a00,#f0b35a);--btn:light-dark(#0a3d45,#3fc1c6);--btnink:light-dark(#ffffff,#062226)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-ui=light]{color-scheme:light}:root[data-ui=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.wrap{max-width:1040px;margin:0 auto;padding-inline:max(16px,4vw)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.corner{position:fixed;top:12px;right:max(12px,env(safe-area-inset-right,0px));z-index:20;display:flex;gap:8px;align-items:flex-start}
+.lang{display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px;box-shadow:0 2px 10px rgb(0 0 0 / .12)}
+.themes{position:relative}
+#theme-btn{display:flex;align-items:center;gap:8px;min-height:46px;padding:0 14px 0 10px;border-radius:999px;background:var(--card);border:1px solid var(--line);box-shadow:0 2px 10px rgb(0 0 0 / .12);font-weight:600;font-size:14px;color:var(--ink)}
+#theme-btn svg{width:22px;height:22px;flex:none}
+.tmenu{position:absolute;right:0;top:calc(100% + 6px);width:250px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 10px 30px rgb(0 0 0 / .2)}
+.tmenu[hidden]{display:none}
+.tmenu button{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:8px;min-height:46px;font-size:15px;color:var(--ink)}
+.tmenu button:hover{background:var(--soft)}
+.tmenu button[aria-checked=true]{background:var(--soft);font-weight:600}
+.tmenu button[aria-checked=true]::after{content:"✓";margin-left:auto;color:var(--teal)}
+.tmenu small{display:block;color:var(--mute);font-size:12.5px;font-weight:400;line-height:1.3}
+.sw{width:26px;height:26px;border-radius:7px;border:1px solid #b9c7c9;flex:none}
+.sw.auto{background:linear-gradient(135deg,#ffffff 50%,#0b1618 50%)}
+.sw.light{background:linear-gradient(#0a3d45 0 34%,#ffffff 34%)}
+.sw.dark{background:linear-gradient(#082a30 0 34%,#0b1618 34%)}
+.sw.pixel{background:linear-gradient(#0f8a6c,#0f8a6c) 3px 3px/8px 8px no-repeat,linear-gradient(#0f8a6c,#0f8a6c) 13px 3px/8px 8px no-repeat,linear-gradient(#0f8a6c,#0f8a6c) 3px 13px/8px 8px no-repeat,linear-gradient(#2d7fa3,#2d7fa3) 15px 15px/8px 8px no-repeat,#f3f8f6}
+@media(max-width:520px){#theme-name{display:none}#theme-btn{padding:0 11px}}
+.lang button{border:0;background:none;min-width:46px;min-height:38px;border-radius:999px;font-weight:600;font-size:14px;color:var(--mute)}
+.lang button[aria-pressed=true]{background:var(--band);color:#fff}
+.lang span{align-self:center;font-size:12px;color:var(--mute);padding:0 6px 0 10px}
+@media(max-width:520px){.lang span{display:none}}
+</style>
+<div class="corner">
+  <div class="themes">
+    <button id="theme-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="tmenu" title="Оформление"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.9 2-2 0-.6-.2-1-.6-1.4-.3-.4-.6-.8-.6-1.3 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.3" fill="currentColor"/><circle cx="10.5" cy="7" r="1.3" fill="currentColor"/><circle cx="15" cy="7.5" r="1.3" fill="currentColor"/></svg><span id="theme-name">Авто</span></button>
+    <div class="tmenu" id="tmenu" role="menu" aria-label="Тема оформления" hidden>
+      <button type="button" role="menuitemradio" data-ui="auto"><span class="sw auto"></span><span>Авто<small>как в системе</small></span></button>
+      <button type="button" role="menuitemradio" data-ui="light"><span class="sw light"></span><span>Светлая</span></button>
+      <button type="button" role="menuitemradio" data-ui="dark"><span class="sw dark"></span><span>Тёмная</span></button>
+      <button type="button" role="menuitemradio" data-ui="pixel"><span class="sw pixel"></span><span>Пиксель<small>в стиле сайта «Пиксельные игры»</small></span></button>
+    </div>
+  </div>
+</div>
+
+<style>
+.top{background:var(--band);color:#fff}
+.top .wrap{padding-block:clamp(26px,4vw,46px) clamp(22px,3vw,34px)}
+.top h1{font-size:clamp(30px,4.6vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance;max-width:16ch;font-weight:700}
+.top p{margin:0;color:#cfe6e8;max-width:62ch}
+.pool{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0;align-items:center}
+.pool b{font-weight:500;color:#cfe6e8;font-size:14px;margin-right:4px}
+.pool button{border:1px solid rgb(255 255 255 / .35);background:transparent;color:#fff;border-radius:999px;min-height:44px;padding:0 16px;font-size:15px}
+.pool button[aria-pressed=true]{background:#fff;color:#0a3d45;border-color:#fff;font-weight:600}
+.pool button small{opacity:.75;margin-left:6px;font-size:13px}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;margin-top:22px}
+.tabs a{color:#cfe6e8;text-decoration:none;font-weight:600;font-size:15px;padding:10px 16px;border-radius:10px 10px 0 0;min-height:44px;display:inline-flex;align-items:center}
+.tabs a:hover{color:#fff;background:rgb(255 255 255 / .08)}
+.tabs a[aria-current=page]{background:var(--bg);color:var(--ink)}
+.top .wrap{padding-bottom:0}
+.top .pool{margin-bottom:0}
+.slim .wrap,.mid .wrap{padding-top:12px;display:flex;flex-wrap:wrap;gap:0 18px;align-items:flex-end;padding-right:280px}
+.slim h1,.mid h1{font-size:19px;margin:0 0 12px;max-width:none;align-self:center}
+.slim p,.slim .pool,.mid p,.mid .pool{display:none}
+.slim .tabs,.mid .tabs{margin-top:0}
+@media(max-width:520px){.slim .wrap,.mid .wrap{padding-right:16px}.slim h1,.mid h1{padding-right:160px;width:100%}.tabs a{padding:10px 12px;font-size:14px}}
+@media(max-width:700px){.top:not(.slim):not(.mid) .wrap{padding-top:72px}}
+</style>
+<header class="top" id="top">
+  <div class="wrap">
+    <h1>Тренажёр по вёрстке сайтов</h1>
+    <p>Вёрстка и прототипирование сайтов: вопросы собраны из тестов курса и материалов лекций. Порядок вопросов и вариантов ответа перемешивается при каждом запуске, ответ проверяется сразу.</p>
+    <div class="pool" id="pool" role="group" aria-label="Пул вопросов"></div>
+    <nav class="tabs" id="tabs" aria-label="Разделы"><a href="#exam" data-v="exam">Экзамен</a><a href="#qa" data-v="qa">Вопрос-ответ</a><a href="#theory" data-v="theory">Теория</a></nav>
+  </div>
+</header>
+
+<style>
+main{padding-block:28px 56px}
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;margin-bottom:28px}
+.big{background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:22px 24px;display:flex;flex-direction:column;gap:12px}
+.big h2{margin:0;font-size:26px;line-height:1.1;letter-spacing:-.01em}
+.big p{margin:0;color:var(--mute)}
+.cta{align-self:flex-start;border:0;background:var(--btn);color:var(--btnink);border-radius:10px;min-height:48px;padding:0 22px;font-weight:600;font-size:16px}
+.cta:hover:not(:disabled){filter:brightness(1.15)}
+.ghost{border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:44px;padding:0 16px;font-weight:500}
+.ghost:hover{border-color:var(--teal)}
+.cta:disabled,.ghost:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+h3.sec{font-size:20px;margin:0 0 12px}
+.groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.grp{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px 14px;display:flex;flex-direction:column;gap:6px;min-height:150px}
+.grp:hover{border-color:var(--teal);background:var(--soft)}
+.grp .m{font-weight:700;font-size:18px}
+.grp .t{color:var(--mute);font-size:15px;line-height:1.4;flex:1}
+.grp .n{font-size:14px;color:var(--teal);font-weight:600}
+.note{margin-top:22px;color:var(--mute);font-size:14px}
+@media(max-width:820px){.groups{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.groups{grid-template-columns:minmax(0,1fr)}.grp{min-height:0}}
+</style>
+<main class="wrap" id="app"></main>
+
+<style>
+.qbar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:14px}
+.qbar .mode{font-weight:600}
+.qbar .pos{color:var(--mute);white-space:nowrap}
+.qbar .sc{white-space:nowrap;font-variant-numeric:tabular-nums;display:flex;gap:12px}
+.qbar .sc i{font-style:normal;display:inline-flex;align-items:center;gap:6px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.qbar .sp{flex:1}
+.panel{background:#1a2729;border-radius:10px;padding:12px 14px 10px;display:flex;flex-wrap:wrap;gap:10px 16px;margin-bottom:18px;box-shadow:inset 0 -3px 0 #0f1819}
+.blk{display:grid;grid-template-rows:repeat(2,auto);grid-auto-flow:column;gap:5px 4px}
+.port{width:20px;height:22px;border:0;padding:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:default}
+.port .led{width:6px;height:6px;border-radius:50%;background:#33474a}
+.port .jack{width:18px;height:13px;background:#0a1213;border-radius:2px;box-shadow:inset 0 0 0 1px #3a4c4f;clip-path:polygon(0 0,100% 0,100% 100%,70% 100%,70% 85%,30% 85%,30% 100%,0 100%)}
+.port.ok .led{background:#3ee07f;box-shadow:0 0 6px #3ee07f}
+.port.bad .led{background:#ff4d4d;box-shadow:0 0 6px #ff4d4d}
+.port.cur .led{background:#ffb23e;animation:blink 1s steps(2,start) infinite}
+.port.cur .jack{box-shadow:inset 0 0 0 1px #ffb23e}
+.port.go{cursor:pointer}
+.panel .lab{color:#9fb5b8;font:500 12px "IBM Plex Mono",ui-monospace,monospace;align-self:center;margin-left:auto}
+@keyframes blink{to{background:#4d3a1c}}
+</style>
+
+<style>
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,28px)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tag{font-size:13px;border-radius:6px;padding:2px 8px;background:var(--soft);color:var(--mute);border:1px solid var(--line)}
+.tag.ais{background:var(--band);color:#fff;border-color:transparent}
+.tag.disp{color:var(--warn);border-color:currentColor;background:transparent}
+.qt{font-size:clamp(18px,2.2vw,21px);line-height:1.45;font-weight:500;margin:0 0 6px}
+.hint{color:var(--mute);font-size:14px;margin:0 0 14px}
+.exh{border:1px solid var(--line);border-radius:12px;margin:6px 0 18px;overflow-x:auto;background:var(--soft)}
+.exh svg{display:block;width:100%;max-width:580px;min-width:430px;height:auto;margin:0 auto}
+.exh pre{margin:0;padding:14px 16px;background:#0f1d20;color:#d5efea;font:13.5px/1.55 "IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;border-radius:11px;min-width:max-content}
+.exh svg text{font:12px "IBM Plex Sans",system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--soft);stroke-width:4px;stroke-linejoin:round}
+.exh svg text.mono{font:11px "IBM Plex Mono",ui-monospace,monospace}
+.exh svg text.b{font-weight:600}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:12px 14px;min-height:50px;font-size:16px;line-height:1.45}
+.opt:hover:not(:disabled){border-color:var(--teal)}
+.opt .mk{flex:none;width:22px;height:22px;margin-top:1px;border:2px solid var(--mute);display:grid;place-items:center;font-size:13px;font-weight:700;color:transparent}
+.opt.single .mk{border-radius:50%}
+.opt.multi .mk{border-radius:5px}
+.opt .tx{flex:1;overflow-wrap:anywhere}
+.opt .st{flex:none;font-size:13px;font-weight:600;align-self:center;white-space:nowrap}
+.opt.sel{border-color:var(--teal);background:var(--soft)}
+.opt.sel .mk{border-color:var(--teal);background:var(--teal);color:#fff}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.right .mk{border-color:var(--ok);background:var(--ok);color:#fff}
+.opt.right .st{color:var(--ok)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.opt.wrong .mk{border-color:var(--bad);background:var(--bad);color:#fff}
+.opt.wrong .st{color:var(--bad)}
+.opt.missed{border-style:dashed;border-color:var(--ok);background:var(--okbg)}
+.opt.missed .st{color:var(--ok)}
+.opt.missed .mk{border-color:var(--ok);color:var(--ok)}
+.opt:disabled{cursor:default;opacity:1}
+.fb{margin-top:16px;border-radius:12px;padding:14px 16px;border:1px solid var(--line)}
+.fb.ok{background:var(--okbg);border-color:var(--ok)}
+.fb.bad{background:var(--badbg);border-color:var(--bad)}
+.fb strong{display:block;font-size:17px;margin-bottom:2px}
+.fb.ok strong{color:var(--ok)}
+.fb.bad strong{color:var(--bad)}
+.fb p{margin:6px 0 0}
+.act{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.keys{color:var(--mute);font-size:13px;margin-left:auto}
+@media(max-width:600px){.keys{display:none}}
+</style>
+
+<style>
+.res{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 28px;align-items:end;margin-bottom:18px}
+.score{font-size:clamp(56px,10vw,88px);font-weight:700;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.score small{font-size:.4em;color:var(--mute);font-weight:500;letter-spacing:0}
+.res h2{margin:0 0 4px;font-size:clamp(24px,3vw,32px);line-height:1.1}
+.res p{margin:0;color:var(--mute)}
+.bars{display:grid;gap:8px;margin:8px 0 26px}
+.br{display:grid;grid-template-columns:minmax(8em,13em) minmax(0,1fr) 4.5em;gap:12px;align-items:center;font-size:15px}
+.br .tr{height:12px;background:var(--soft);border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.br .fl{height:100%;background:var(--teal)}
+.br .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mist{display:grid;gap:12px;margin-top:12px}
+.mi{border:1px solid var(--line);border-left:4px solid var(--bad);border-radius:10px;padding:14px 16px}
+.mi .qq{font-weight:500;margin:0 0 8px}
+.mi ul{margin:4px 0 0;padding-left:20px}
+.mi .y{color:var(--bad)}
+.mi .c{color:var(--ok)}
+.mi .x{color:var(--mute);font-size:15px;margin:8px 0 0}
+@media(max-width:560px){.res{grid-template-columns:minmax(0,1fr)}.br{grid-template-columns:minmax(0,1fr) 4em}.br .tr{grid-column:1/-1;grid-row:2}}
+</style>
+
+<style>
+.qctl{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:12px}
+.qctl input[type=search]{flex:1 1 260px;font:inherit;font-size:16px;min-height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.qctl input[type=search]:focus{outline:3px solid var(--teal);outline-offset:1px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;min-height:40px;padding:0 14px;font-size:14px}
+.chip[aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:transparent;font-weight:600}
+.tog{display:inline-flex;align-items:center;gap:8px;font-size:15px;min-height:40px;cursor:pointer}
+.tog input{width:18px;height:18px;accent-color:var(--teal)}
+.qcount{color:var(--mute);font-size:14px;margin:4px 0 10px}
+.qa{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.qa-h,.qa-r{display:grid;grid-template-columns:3.2em minmax(0,1.25fr) minmax(0,1fr)}
+.qa-h{position:sticky;top:0;z-index:2;background:var(--soft);font-weight:600;font-size:14px;color:var(--mute);border-bottom:1px solid var(--line)}
+.qa-h>div,.qa-r>div{padding:10px 14px}
+.qa-r{border-top:1px solid var(--line)}
+.qa-r:nth-child(even){background:color-mix(in srgb,var(--soft) 55%,var(--card))}
+.qa-g{padding:12px 14px;background:var(--band);color:#fff;font-weight:600;border-top:1px solid var(--line)}
+.qa-n{color:var(--mute);font-variant-numeric:tabular-nums;font-size:14px;border-right:1px solid var(--line)}
+.qa-q{border-right:1px solid var(--line)}
+.qa-q .tg{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px}
+.qa-q .tg span{font-size:12px;padding:0 6px;border-radius:4px;border:1px solid var(--line);color:var(--mute)}
+.qa-q .tg .a{background:var(--band);color:#fff;border-color:transparent}
+.qa-q .tg .d{color:var(--warn);border-color:currentColor}
+.qa-q details{margin-top:6px;font-size:14px}
+.qa-q summary{cursor:pointer;color:var(--teal);font-weight:500}
+.qa-q .exh{margin-bottom:4px}
+.ans ul{margin:0;padding-left:18px}
+.ans li{color:var(--ok);font-weight:500}
+.ans .one{color:var(--ok);font-weight:500;margin:0}
+.ans .x{color:var(--mute);font-size:14px;margin:6px 0 0}
+.hideans .qa-r:not(.rev) .ans{filter:blur(7px);cursor:pointer;user-select:none}
+.hideans .qa-r:not(.rev) .ans::after{content:"нажмите, чтобы показать";display:block}
+.empty{padding:28px 14px;color:var(--mute);text-align:center}
+@media(max-width:700px){.qa-h{display:none}.qa-r{grid-template-columns:minmax(0,1fr);padding:4px 0}.qa-n{display:none}.qa-q{border:0;padding-top:2px}.ans{padding-top:0}}
+</style>
+
+<style>
+.theory[hidden]{display:none}
+.scroll{overflow-x:auto;max-width:100%}
+.theory{padding:28px 24px 72px;display:grid;grid-template-columns:250px minmax(0,1fr);gap:56px;align-items:start}
+.toc{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;font-size:14px;padding-right:6px;scrollbar-width:thin}
+.toc b{display:block;margin:14px 0 4px;font-size:13px;color:var(--mute);font-weight:600}
+.toc b:first-child{margin-top:0}
+.toc button{display:block;width:100%;text-align:left;border:0;background:none;padding:6px 10px;border-radius:8px;line-height:1.35;color:var(--ink)}
+.toc button:hover{background:var(--soft)}
+.tbody{max-width:1000px;width:100%;margin-left:max(0px,calc((100vw - 1000px) / 2 - 330px));margin-right:auto}
+.lead{color:var(--mute);font-size:17px;margin:0 0 14px}
+.mod h4{font-size:18px;line-height:1.3;margin:24px 0 8px}
+.mod ol{padding-left:22px;margin:8px 0}
+.mod td b,.mod li b{font-weight:600}
+.glq{width:100%;max-width:420px;font:inherit;font-size:16px;min-height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);margin:4px 0 8px}
+.glq:focus{outline:3px solid var(--teal);outline-offset:1px}
+.gl td:first-child{font-weight:600;white-space:nowrap}
+.gl tr[hidden]{display:none}
+.tintro{margin:0 0 24px;color:var(--mute)}
+.gh{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;background:var(--band);color:#fff;border-radius:14px;padding:14px 18px;margin:36px 0 8px}
+.gh:first-of-type{margin-top:0}
+.gh h2{margin:0;font-size:22px}
+.gh .ghost{background:transparent;color:#fff;border-color:rgb(255 255 255 / .4)}
+.mod{padding:18px 0 22px;border-bottom:1px solid var(--line);scroll-margin-top:16px}
+.mod h3{font-size:22px;line-height:1.2;margin:0 0 10px;letter-spacing:-.01em}
+.mod .en{display:block;font-size:14px;color:var(--mute);font-weight:500;letter-spacing:0;margin-top:2px}
+.mod p,.mod li{font-size:16.5px}
+.mod ul{padding-left:20px;margin:8px 0}
+.mod li{margin:4px 0}
+.mod table{border-collapse:collapse;width:100%;margin:10px 0 12px;font-size:15px}
+.mod th,.mod td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+.mod th{background:var(--soft);font-weight:600}
+.mod table.num td{white-space:nowrap;font-variant-numeric:tabular-nums}
+.mod table.hex td{font:13px "IBM Plex Mono",ui-monospace,monospace;white-space:nowrap}
+.mod code{font:14px "IBM Plex Mono",ui-monospace,monospace;background:var(--soft);padding:1px 5px;border-radius:4px}
+.mod pre{background:#0f1d20;color:#d5efea;font:13.5px/1.55 "IBM Plex Mono",ui-monospace,monospace;padding:14px 16px;border-radius:10px;overflow-x:auto;margin:10px 0}
+.key{background:var(--okbg);border:1px solid color-mix(in srgb,var(--ok) 45%,transparent);border-radius:12px;padding:10px 16px;margin-top:12px}
+.key b{color:var(--ok)}
+@media(max-width:900px){.theory{grid-template-columns:minmax(0,1fr);gap:12px;padding-top:0}.toc{position:sticky;top:0;z-index:5;max-height:none;display:flex;gap:6px;overflow-x:auto;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line)}.toc b{display:none}.toc button{flex:none;width:auto;white-space:nowrap;border:1px solid var(--line);border-radius:999px;padding:8px 12px;min-height:40px}.mod{scroll-margin-top:72px}.tbody{padding-top:12px}}
+body.v-theory .lang{display:none}
+body.v-theory .mid .wrap{padding-right:180px}
+body.v-theory .mid h1{padding-right:0}
+@media(max-width:520px){body.v-theory .mid .wrap{padding-right:16px}body.v-theory .mid h1{padding-right:64px}}
+</style>
+<section class="theory" id="theory-view" hidden>
+  <nav class="toc" id="toc" aria-label="Содержание теории"></nav>
+  <div class="tbody" id="tbody">
+    <p class="tintro">Краткая выжимка курса по темам: то, что нужно для теста. В конце — словарь терминов с поиском. Из заголовка любой темы можно сразу запустить мини-экзамен по ней.</p>
+<!-- ===================== ТЕМА 1 ===================== -->
+<div class="gh"><h2>1. Вёрстка и HTML</h2><button type="button" class="ghost" data-start="1">Мини-экзамен по теме →</button></div>
+
+<section class="mod" id="t-types">
+  <h3>Типы и виды вёрстки</h3>
+  <p>Вёрстка — это преобразование макета в код HTML + CSS, который браузер превращает в страницу. Базовые <b>типы вёрстки</b>: табличная, блочная, вёрстка на HTML5, а также Grid и Flex.</p>
+  <ul>
+    <li><b>Фиксированная</b> — ширина блоков задана в пикселях и не меняется.</li>
+    <li><b>Резиновая</b> — размеры в процентах, страница «тянется» под окно.</li>
+    <li><b>Адаптивная</b> — макет перестраивается под устройство через медиа-запросы.</li>
+    <li><b>Семантическая</b> — теги подобраны по смыслу (header, nav, article…).</li>
+    <li><b>Кроссбраузерная</b> — одинаково работает в разных браузерах.</li>
+  </ul>
+</section>
+
+<section class="mod" id="t-table-block">
+  <h3>Табличная и блочная вёрстка</h3>
+  <table>
+    <tr><th>Табличная (&lt;table&gt;)</th><th>Блочная (&lt;div&gt;)</th></tr>
+    <tr><td>Проста в освоении, кроссбраузерна, легко даёт «резиновый» макет и вертикальное выравнивание.</td><td>Основана на &lt;div&gt; и CSS, меньше кода, лучше индексируется.</td></tr>
+    <tr><td>Минусы: громоздкий код, медленная загрузка, плохая индексация.</td><td>Минусы: нужно отдельно заботиться о кроссбраузерности.</td></tr>
+  </table>
+  <p>Свойство <code>clear: both</code> отменяет обтекание плавающими (<code>float</code>) элементами слева и справа — классический «сброс» float.</p>
+</section>
+
+<section class="mod" id="t-html5">
+  <h3>HTML5 и семантика</h3>
+  <p>HTML5 даёт семантические теги, которые описывают смысл блока: <code>header</code>, <code>nav</code>, <code>main</code>, <code>section</code>, <code>article</code>, <code>aside</code>, <code>footer</code>. Плюсы вёрстки на HTML5 — чистый код, быстрая загрузка, встроенные <code>&lt;video&gt;</code>/<code>&lt;audio&gt;</code>, хорошая индексация. Минус — слабая поддержка очень старыми браузерами.</p>
+  <p><b>Тег &lt;script&gt;</b> по стандарту размещают в <code>&lt;head&gt;</code> или в <code>&lt;body&gt;</code> (чаще в конце body, чтобы не задерживать загрузку). <b>DOCTYPE</b> переключает режим браузера (стандартный / совместимости) и влияет на отрисовку, работу CSS и состав DOM.</p>
+  <p><b>Спецсимволы (мнемоники):</b> <code>&amp;lt;</code> → &lt; , <code>&amp;gt;</code> → &gt; , <code>&amp;amp;</code> → &amp; , <code>&amp;quot;</code> → кавычка.</p>
+</section>
+
+<!-- ===================== ТЕМА 2 ===================== -->
+<div class="gh"><h2>2. CSS</h2><button type="button" class="ghost" data-start="2">Мини-экзамен по теме →</button></div>
+
+<section class="mod" id="t-selectors">
+  <h3>Селекторы и приоритет</h3>
+  <p><b>Селектор</b> указывает, к каким элементам применить стиль. Основные виды: по тегу, по классу (<code>.name</code>), по идентификатору (<code>#name</code>), по атрибуту, селектор потомка, соседний (сестринский), селекторы псевдоклассов. Селекторов «наследования», «анимации» или «flexbox» не существует.</p>
+  <table>
+    <tr><th>Идентификатор (id)</th><th>Класс (class)</th></tr>
+    <tr><td>Уникален, прописывается один раз.</td><td>Применяется ко многим тегам.</td></tr>
+    <tr><td>Приоритет <b>выше</b>, чем у класса.</td><td>Приоритет <b>ниже</b>, чем у id.</td></tr>
+  </table>
+  <p><b>Наследование</b> — передача ряда свойств (цвет, шрифт) от родителя к вложенным элементам. Наследуются не все свойства (например, <code>border</code> — нет).</p>
+</section>
+
+<section class="mod" id="t-props">
+  <h3>Свойства и подключение стилей</h3>
+  <p>Четыре способа подключить CSS:</p>
+  <ol>
+    <li>Встроенный — атрибут <code>style="…"</code> у тега.</li>
+    <li>Внутренний — тег <code>&lt;style&gt;</code> в <code>&lt;head&gt;</code>.</li>
+    <li>Внешний — файл через <code>&lt;link rel="stylesheet"&gt;</code>.</li>
+    <li>Импорт — правило <code>@import</code>.</li>
+  </ol>
+  <p>Граница пишется в порядке «толщина стиль цвет»: <code>border: 5px dashed blue;</code>. Прозрачность задают <code>opacity</code> и цвет <code>rgba(...)</code> (альфа-канал); <code>transition</code> — это анимация перехода, а <code>blur</code> — размытие (прозрачность не меняют).</p>
+</section>
+
+<section class="mod" id="t-pseudo">
+  <h3>Псевдоклассы и псевдоэлементы</h3>
+  <p><b>Псевдокласс</b> описывает состояние элемента — например, <code>a:hover</code> (наведение), <code>:link</code>, <code>:visited</code>, <code>:active</code>, <code>:focus</code>, а также структурные <code>:nth-child()</code>, <code>:first-child</code>.</p>
+  <p><b>Псевдоэлемент</b> стилизует часть элемента: <code>::before</code>, <code>::after</code>, <code>::first-letter</code>, <code>::first-line</code>.</p>
+  <p><code>:nth-child(n)</code> считает номер среди всех детей родителя, а <code>:nth-of-type(n)</code> — только среди элементов того же типа.</p>
+</section>
+
+<section class="mod" id="t-vars-media">
+  <h3>CSS-переменные и медиа-запросы</h3>
+  <pre>:root {
+  --accent: #c20a78;
+}
+.title { color: var(--accent); }</pre>
+  <p>Пользовательские свойства объявляют с <code>--</code> (обычно в <code>:root</code>) и читают функцией <code>var()</code>. Запись <code>$name</code> — это переменные препроцессоров, а не чистого CSS.</p>
+  <p><b>Медиа-запросы</b> дают адаптивность: <code>@media (max-width: 600px) { … }</code>. Условие <code>resolution</code> описывает разрешение экрана (точек на дюйм), <code>color</code> — глубину цвета, <code>monochrome</code> — монохромный режим. Для адаптива также нужен <code>&lt;meta name="viewport"&gt;</code>.</p>
+</section>
+
+<!-- ===================== ТЕМА 3 ===================== -->
+<div class="gh"><h2>3. Flexbox, SVG, препроцессоры, BEM</h2><button type="button" class="ghost" data-start="3">Мини-экзамен по теме →</button></div>
+
+<section class="mod" id="t-flex">
+  <h3>Flexbox</h3>
+  <p>Flexbox раскладывает элементы вдоль <b>главной оси</b> (задаётся <code>flex-direction</code>) и <b>поперечной оси</b>.</p>
+  <table>
+    <tr><th>Контейнеру (родителю)</th><th>Дочерним элементам</th></tr>
+    <tr><td><code>display: flex</code>, <code>flex-direction</code>, <code>flex-wrap</code>, <code>justify-content</code>, <code>align-items</code>, <code>align-content</code></td>
+        <td><code>order</code>, <code>flex-grow</code>, <code>flex-shrink</code>, <code>flex-basis</code>, <code>align-self</code></td></tr>
+  </table>
+  <ul>
+    <li><code>justify-content</code> — выравнивание по главной оси (<code>flex-start</code>, <code>center</code>, <code>space-between</code>, <code>space-around</code>…).</li>
+    <li><code>align-items</code> — выравнивание по поперечной оси (включая <code>baseline</code>).</li>
+    <li><code>flex-grow</code> — сколько свободного места займёт элемент; <code>flex-shrink</code> — как сжимается; <code>flex-basis</code> — базовый размер по главной оси.</li>
+  </ul>
+</section>
+
+<section class="mod" id="t-grid">
+  <h3>Grid</h3>
+  <p>Grid — двумерная сетка. Контейнер: <code>display: grid</code>, затем <code>grid-template-columns</code>, <code>grid-template-rows</code>, <code>gap</code>, <code>grid-template-areas</code>.</p>
+  <pre>.wrap {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 16px;
+}</pre>
+</section>
+
+<section class="mod" id="t-svg">
+  <h3>SVG</h3>
+  <p><b>SVG</b> (Scalable Vector Graphics) — масштабируемая векторная графика на базе XML. Плюсы: масштабируется без потери качества, малый вес, легко править и анимировать. Минус — проблемы в очень старых браузерах.</p>
+  <p>Основные фигуры: <code>rect</code>, <code>circle</code>, <code>ellipse</code>, <code>line</code>, <code>polyline</code>, <code>polygon</code>, <code>path</code>. В <code>path</code> команды: <code>M</code> (переход), <code>L</code> (линия), <code>H</code>/<code>V</code> (гориз./верт.), <code>C</code> (кривая), <code>Z</code> (замкнуть).</p>
+</section>
+
+<section class="mod" id="t-pre">
+  <h3>CSS-препроцессоры</h3>
+  <p>Препроцессор — надстройка над CSS, которая компилируется в обычный CSS. Популярные: <b>Sass/SCSS</b> и <b>Less</b>. Добавляют: переменные, вложенность правил, миксины, функции и операторы, наследование (<code>@extend</code>), циклы.</p>
+  <pre>$accent: #c20a78;
+.card {
+  color: $accent;
+  &amp;:hover { color: darken($accent, 10%); }
+}</pre>
+</section>
+
+<section class="mod" id="t-bem">
+  <h3>Методология BEM</h3>
+  <p><b>BEM</b> = <b>Б</b>лок, <b>Э</b>лемент, <b>М</b>одификатор. Блок — самостоятельный компонент, элемент — его часть, модификатор — вариант вида/поведения.</p>
+  <table>
+    <tr><th>Сущность</th><th>Запись</th></tr>
+    <tr><td>Блок</td><td><code>menu</code></td></tr>
+    <tr><td>Элемент</td><td><code>menu__item</code> (два подчёркивания)</td></tr>
+    <tr><td>Модификатор</td><td><code>menu--dark</code>, <code>menu__item--active</code> (два дефиса)</td></tr>
+  </table>
+  <p>Плюсы: модульность, низкая специфичность селекторов, переиспользуемость, удобство командной работы. Минус — длинные имена классов.</p>
+</section>
+
+<!-- ===================== ТЕМА 4 ===================== -->
+<div class="gh"><h2>4. Прототипирование</h2><button type="button" class="ghost" data-start="4">Мини-экзамен по теме →</button></div>
+
+<section class="mod" id="t-stages">
+  <h3>Этапы проектирования</h3>
+  <p>Типовой порядок работы над интерфейсом:</p>
+  <ol>
+    <li><b>Эскиз (скетч)</b> — быстрый набросок, план размещения информации. Критерии: простота, удобство, функциональность, ориентация на ЦА.</li>
+    <li><b>Вайрфрейм (Wireframe)</b> — схематичный каркас страницы без цветов и графики.</li>
+    <li><b>Прототип</b> — кликабельная модель будущего интерфейса.</li>
+    <li><b>Дизайн-концепция</b> → <b>макет / мокап</b> (технический дизайн с оформлением) → <b>шаблон</b>.</li>
+  </ol>
+</section>
+
+<section class="mod" id="t-proto-kinds">
+  <h3>Виды и требования к прототипам</h3>
+  <table>
+    <tr><th>Статический прототип</th><th>Динамический прототип</th></tr>
+    <tr><td>Быстро и дёшево создаётся.</td><td>Интерактивный и адаптивный к размерам экрана.</td></tr>
+    <tr><td>Нет интерактива.</td><td>Дороже и дольше в создании.</td></tr>
+  </table>
+  <p>Требования к прототипу: высокая скорость создания и внесения изменений, интерактивность, детализация, доступность для команды на общей площадке. Текст-заполнитель — «рыба» <b>Lorem Ipsum</b>.</p>
+</section>
+
+<section class="mod" id="t-tools">
+  <h3>Инструменты</h3>
+  <p>Прототипы собирают в <b>Figma</b> и <b>Axure</b>, иногда в графических редакторах; возможно и бумажное прототипирование. Figma даёт сетки, векторные фигуры, стили, компоненты, совместную работу и usability-тестирование.</p>
+</section>
+
+<!-- ===================== ТЕМА 5 ===================== -->
+<div class="gh"><h2>5. JavaScript: основы</h2><button type="button" class="ghost" data-start="5">Мини-экзамен по теме →</button></div>
+
+<section class="mod" id="t-vars">
+  <h3>Переменные и типы данных</h3>
+  <p>Объявление: <code>var</code>, <code>let</code>, <code>const</code>. <code>let</code>/<code>const</code> ограничены блоком и не добавляются к <code>window</code>; <code>const</code> нельзя переприсвоить. Типизация динамическая — тип указывать не нужно, но есть ограничения на алфавит имени, набор операторов и объём памяти.</p>
+  <table>
+    <tr><th>Группа</th><th>Типы</th></tr>
+    <tr><td>Скалярные</td><td>Boolean, Number, String</td></tr>
+    <tr><td>Смешанные</td><td>Array, Object</td></tr>
+    <tr><td>Специальные</td><td>null, undefined, function</td></tr>
+  </table>
+  <p><code>parseInt('1px')</code> → 1, <code>parseInt('-1.2')</code> → -1 (берёт целую часть ведущего числа). Деление на ноль даёт <code>Infinity</code>, а <code>null + undefined</code> → <code>NaN</code>.</p>
+</section>
+
+<section class="mod" id="t-ops">
+  <h3>Операторы</h3>
+  <ul>
+    <li><b>Строгое равенство</b> <code>===</code>: true, если равны значения И типы. <code>==</code> сравнивает с приведением типов.</li>
+    <li><b>Логические:</b> <code>&amp;&amp;</code> — true только если оба истинны; <code>||</code> — false только если оба ложны; <code>!</code> — инверсия. <code>||</code> возвращает первый истинный операнд: <code>0 || '' || 2</code> → <code>2</code>.</li>
+    <li><b>Тернарный:</b> <code>условие ? a : b</code>.</li>
+    <li><b>Инкремент:</b> <code>++i</code> возвращает увеличенное значение, <code>i++</code> — прежнее.</li>
+  </ul>
+  <p>Строки сравниваются по кодам Unicode посимвольно: <code>'ёжик' &gt; 'яблоко'</code> → true (код «ё» 1105 больше кода «я» 1103).</p>
+</section>
+
+<section class="mod" id="t-io">
+  <h3>Ввод и вывод</h3>
+  <p>Вывод: <code>console.log()</code>, <code>console.error()</code>/<code>console.warn()</code>, <code>document.write()</code>, <code>alert()</code>. Ввод: <code>prompt()</code> (строка), <code>confirm()</code> (да/нет). Методов <code>console.write()</code> или <code>document.print()</code> не существует.</p>
+</section>
+
+<!-- ===================== ТЕМА 6 ===================== -->
+<div class="gh"><h2>6. JavaScript: строки и функции</h2><button type="button" class="ghost" data-start="6">Мини-экзамен по теме →</button></div>
+
+<section class="mod" id="t-strings">
+  <h3>Строки</h3>
+  <table>
+    <tr><th>Метод</th><th>Что делает</th></tr>
+    <tr><td><code>length</code></td><td>длина строки</td></tr>
+    <tr><td><code>indexOf / lastIndexOf</code></td><td>первое / последнее вхождение</td></tr>
+    <tr><td><code>substring(a, b)</code></td><td>символы с индекса a до b (не включая b)</td></tr>
+    <tr><td><code>substr(a, n)</code></td><td>n символов начиная с индекса a</td></tr>
+    <tr><td><code>toUpperCase / toLowerCase</code></td><td>смена регистра</td></tr>
+    <tr><td><code>concat, split, charAt, trim</code></td><td>склейка, разбиение, символ, обрезка пробелов</td></tr>
+  </table>
+  <p>Отличие на примере <code>'Fortes fortuna adiuvat'</code>: <code>substr(4, 9)</code> → <code>'es fortun'</code>, а <code>substring(4, 9)</code> → <code>'es fo'</code>. Управляющие символы: <code>\n</code> — перенос строки, <code>\r</code> — возврат каретки, <code>\t</code> — табуляция. Регулярные выражения встроены в язык (литералы <code>/.../</code> и объект <code>RegExp</code>).</p>
+</section>
+
+<section class="mod" id="t-func">
+  <h3>Функции</h3>
+  <pre>function hi(name) { return 'Hi, ' + name; }   // объявление
+var hi = function(name) { ... };              // выражение
+const hi = (name) =&gt; 'Hi, ' + name;           // стрелочная</pre>
+  <p>Объявление функции поднимается целиком (можно вызвать выше по коду), а функциональное выражение в <code>var</code> — нет: до присваивания переменная <code>undefined</code>. Аргументов можно передать любое количество: лишние доступны через <code>arguments</code>, недостающие равны <code>undefined</code>. Понятия: замыкание, рекурсия, каррирование.</p>
+</section>
+
+<section class="mod" id="t-timers">
+  <h3>Таймеры</h3>
+  <p><code>setTimeout(func, ms)</code> выполняет функцию <b>один раз</b> через задержку и возвращает id таймера (для <code>clearTimeout</code>). <code>setInterval(func, ms)</code> повторяет <b>регулярно</b>, пока не вызовут <code>clearInterval</code>.</p>
+  <pre>setTimeout(function() {
+  alert('Привет!');
+}, 5000);  // передаём функцию, а не её вызов</pre>
+</section>
+
+<!-- ===================== ТЕМА 7 ===================== -->
+<div class="gh"><h2>7. JavaScript: массивы, объекты, циклы, ООП</h2><button type="button" class="ghost" data-start="7">Мини-экзамен по теме →</button></div>
+
+<section class="mod" id="t-arrays">
+  <h3>Массивы</h3>
+  <p>Создание: <code>[1, 2, 3]</code> или <code>new Array(1, 2, 3)</code>. Присваивание по индексу растягивает массив: после <code>a[5] = 10</code> для пустого массива <code>a.length</code> = 6. <code>new Array(3).toString()</code> → <code>',,'</code>.</p>
+  <p>Методы: <code>push/pop</code>, <code>shift/unshift</code>, <code>reverse</code> (обратный порядок), <code>sort</code>, <code>join</code>, <code>slice/splice</code>, <code>map</code>, <code>filter</code>, <code>reduce</code>, <code>includes</code>.</p>
+</section>
+
+<section class="mod" id="t-objects">
+  <h3>Объекты</h3>
+  <pre>var obj = {};            // литерал
+var obj = new Object();  // конструктор
+obj.name = 'Ann';
+obj['name'] = 'Ann';     // эквивалентно точечной записи</pre>
+  <p>Ключи объекта — строки, поэтому <code>'0'</code> и <code>0</code> — один ключ. К элементу массива внутри объекта можно обратиться через точку или скобки, индекс — числом или строкой: <code>arr.en[2]</code>, <code>arr['en']['2']</code>. Проверка свойства — оператор <code>in</code>, удаление — <code>delete obj.key</code>.</p>
+</section>
+
+<section class="mod" id="t-loops">
+  <h3>Циклы</h3>
+  <p>Виды: <code>for</code>, <code>while</code>, <code>do...while</code>, <code>for...in</code> (по ключам), <code>for...of</code> (по значениям). Управление: <code>break</code> (выход), <code>continue</code> (следующая итерация), метки для вложенных циклов.</p>
+</section>
+
+<section class="mod" id="t-oop">
+  <h3>ООП в JavaScript</h3>
+  <p>ООП в JS <b>прототипное</b>: объекты наследуют свойства от прототипа. «Класс» строят функцией-конструктором, общие методы кладут в её <code>prototype</code>.</p>
+  <pre>function Person(name) { this.name = name; }
+Person.prototype.hi = function() {
+  return 'Hi, ' + this.name;
+};
+var p = new Person('Ann');  // вызов через new</pre>
+  <p><code>Constructor.prototype</code> — обычный объект, его свойства наследуют экземпляры. Методы <code>call</code> и <code>apply</code> вызывают функцию с заданным <code>this</code>: <code>call</code> принимает аргументы списком, <code>apply</code> — массивом.</p>
+</section>
+
+<!-- ===================== ТЕМА 8 ===================== -->
+<div class="gh"><h2>8. JavaScript: DOM и события</h2><button type="button" class="ghost" data-start="8">Мини-экзамен по теме →</button></div>
+
+<section class="mod" id="t-dom">
+  <h3>DOM и BOM</h3>
+  <p><b>DOM</b> (Document Object Model) — дерево узлов документа. Виды узлов: элемент, текст, комментарий, атрибут и др. <b>BOM</b> даёт доступ к браузеру независимо от контента: <code>window</code>, <code>navigator</code>, <code>screen</code>, <code>history</code> (<code>back()</code>, <code>forward()</code>), <code>location</code> (<code>href</code>, <code>reload()</code>).</p>
+</section>
+
+<section class="mod" id="t-dom-ops">
+  <h3>Поиск и изменение узлов</h3>
+  <table>
+    <tr><th>Задача</th><th>Способ</th></tr>
+    <tr><td>Найти по id</td><td><code>document.getElementById('box')</code></td></tr>
+    <tr><td>Найти по тегу/классу</td><td><code>getElementsByTagName</code>, <code>getElementsByClassName</code></td></tr>
+    <tr><td>Найти по селектору</td><td><code>querySelector</code>, <code>querySelectorAll</code></td></tr>
+    <tr><td>Изменить содержимое</td><td><code>elem.innerHTML = '…'</code></td></tr>
+    <tr><td>Создать / вставить</td><td><code>createElement</code>, <code>appendChild</code>, <code>insertBefore</code></td></tr>
+    <tr><td>Удалить / клонировать</td><td><code>removeChild</code>, <code>cloneNode(true)</code></td></tr>
+  </table>
+  <p>Навигация по узлам: <code>parentNode</code>, <code>childNodes</code>, <code>firstChild</code>, <code>lastChild</code>, <code>nextSibling</code>, <code>previousSibling</code>.</p>
+</section>
+
+<section class="mod" id="t-events">
+  <h3>События</h3>
+  <p>Обработчик вешают через <code>addEventListener('click', func)</code> (современный способ, можно несколько) или свойством <code>elem.onclick</code>. В обработчике <code>event.target</code> — элемент, где произошло событие, <code>event.type</code> — тип.</p>
+  <table>
+    <tr><th>Группа</th><th>События</th></tr>
+    <tr><td>Мышь</td><td>mousedown, mouseup, click (= down→up→click), dblclick, contextmenu, mouseover/out, mousemove, mouseenter/leave</td></tr>
+    <tr><td>Клавиатура</td><td>keydown, keypress, keyup</td></tr>
+    <tr><td>Форма</td><td>focus, blur, change, input, submit, reset</td></tr>
+    <tr><td>Перетаскивание</td><td>dragstart, drag, dragend, dragenter, dragleave, dragover, drop</td></tr>
+  </table>
+  <p>Для Drag and Drop элементу ставят <code>draggable="true"</code>, данные переносят через <code>event.dataTransfer</code> (<code>setData</code>/<code>getData</code>), а на цели нужен <code>event.preventDefault()</code>.</p>
+</section>
+
+<!-- ===================== ГЛОССАРИЙ ===================== -->
+<div class="gh"><h2>Словарь терминов</h2></div>
+<section class="mod" id="t-glossary">
+  <h3>Глоссарий</h3>
+  <p class="tintro">Поиск по термину:</p>
+  <input type="search" id="gl-q" placeholder="начните вводить термин…" style="width:100%;max-width:420px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:12px;font-size:15px;background:var(--bg);color:var(--ink)">
+  <table class="gl"><tbody>
+    <tr><td>Вёрстка</td><td>Преобразование макета в HTML + CSS, пригодные для показа браузером.</td></tr>
+    <tr><td>Адаптивная вёрстка</td><td>Макет перестраивается под размер экрана через медиа-запросы.</td></tr>
+    <tr><td>Резиновая вёрстка</td><td>Размеры в процентах — страница тянется под окно.</td></tr>
+    <tr><td>Семантический тег</td><td>Тег HTML5, описывающий смысл блока (header, nav, article…).</td></tr>
+    <tr><td>DOCTYPE</td><td>Объявление в начале документа, переключающее режим браузера.</td></tr>
+    <tr><td>Селектор</td><td>Указывает, к каким элементам применить CSS-стиль.</td></tr>
+    <tr><td>Псевдокласс</td><td>Описывает состояние элемента (:hover, :focus, :nth-child).</td></tr>
+    <tr><td>Псевдоэлемент</td><td>Стилизует часть элемента (::before, ::after, ::first-letter).</td></tr>
+    <tr><td>Наследование (CSS)</td><td>Передача ряда свойств от родителя к вложенным элементам.</td></tr>
+    <tr><td>CSS-переменная</td><td>Пользовательское свойство (--name), читается через var().</td></tr>
+    <tr><td>Медиа-запрос</td><td>Правило @media, применяющее стили при условии (ширина, resolution…).</td></tr>
+    <tr><td>Flexbox</td><td>Одномерная раскладка вдоль главной и поперечной оси.</td></tr>
+    <tr><td>flex-grow / shrink / basis</td><td>Рост, сжатие и базовый размер flex-элемента.</td></tr>
+    <tr><td>justify-content</td><td>Выравнивание flex-элементов по главной оси.</td></tr>
+    <tr><td>align-items</td><td>Выравнивание flex-элементов по поперечной оси.</td></tr>
+    <tr><td>Grid</td><td>Двумерная сетка (display: grid).</td></tr>
+    <tr><td>SVG</td><td>Масштабируемая векторная графика на базе XML.</td></tr>
+    <tr><td>Препроцессор CSS</td><td>Надстройка над CSS (Sass/SCSS, Less), компилируется в CSS.</td></tr>
+    <tr><td>BEM</td><td>Методология именования: Блок, Элемент, Модификатор.</td></tr>
+    <tr><td>Эскиз (скетч)</td><td>Быстрый набросок — план размещения информации.</td></tr>
+    <tr><td>Вайрфрейм</td><td>Схематичный каркас страницы без оформления.</td></tr>
+    <tr><td>Прототип</td><td>Кликабельная модель будущего интерфейса.</td></tr>
+    <tr><td>Мокап (Mockup)</td><td>Технический дизайн — детальный макет с оформлением.</td></tr>
+    <tr><td>Lorem Ipsum</td><td>«Рыбный» текст-заполнитель.</td></tr>
+    <tr><td>Figma / Axure</td><td>Инструменты прототипирования интерфейсов.</td></tr>
+    <tr><td>===</td><td>Строгое равенство: равны значения и типы.</td></tr>
+    <tr><td>Тернарный оператор</td><td>условие ? a : b.</td></tr>
+    <tr><td>Hoisting</td><td>Поднятие объявлений переменных и функций вверх области видимости.</td></tr>
+    <tr><td>Замыкание</td><td>Функция, запоминающая переменные внешней области видимости.</td></tr>
+    <tr><td>setTimeout / setInterval</td><td>Отложенный однократный / повторяющийся вызов функции.</td></tr>
+    <tr><td>substr vs substring</td><td>substr(start, length); substring(start, end).</td></tr>
+    <tr><td>Прототипное ООП</td><td>Наследование свойств через прототип; «класс» = функция-конструктор.</td></tr>
+    <tr><td>prototype</td><td>Объект-прототип функции-конструктора; его свойства наследуют экземпляры.</td></tr>
+    <tr><td>call / apply</td><td>Вызов функции с заданным this (списком / массивом аргументов).</td></tr>
+    <tr><td>DOM</td><td>Объектная модель документа — дерево узлов.</td></tr>
+    <tr><td>BOM</td><td>Объекты браузера: window, navigator, screen, history, location.</td></tr>
+    <tr><td>event.target</td><td>Элемент, на котором произошло событие.</td></tr>
+    <tr><td>addEventListener</td><td>Современный способ назначить обработчик события.</td></tr>
+    <tr><td>Drag and Drop</td><td>Перетаскивание: dragstart…drop, dataTransfer, preventDefault.</td></tr>
+  </tbody></table>
+</section>
+
+  </div>
+</section>
+
+<style>
+/* Тема «Пиксель» — по стилю сайта «Пиксельные игры» (css/main.css, pages.css) */
+@font-face{font-family:'PS2P';font-weight:400;font-display:swap;src:url(data:font/woff2;base64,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) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'PS2P';font-weight:400;font-display:swap;src:url(data:font/woff2;base64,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) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root[data-ui=pixel]{color-scheme:light;--bg:#f3f8f6;--ink:#1d2b27;--mute:#5b6b66;--line:#d5e3dd;--card:#ffffff;--soft:#e6f3ee;--band:#0f8a6c;--teal:#0f8a6c;--btn:#0f8a6c;--btnink:#ffffff;--rt:#0f8a6c;--rtd:#0b6b54;--rtl:#7ed6b2;--px2:#2d7fa3;--pxsh:0 4px 16px rgba(20,60,50,.08)}
+[data-ui=pixel] body{font-family:"Inter","Segoe UI",Arial,sans-serif;font-size:17px;line-height:1.65}
+[data-ui=pixel] .top{background:#fff;color:var(--ink);border-bottom:1px solid var(--line);box-shadow:0 2px 10px rgba(20,60,50,.05)}
+[data-ui=pixel] .top .wrap{padding-bottom:18px}
+[data-ui=pixel] .top h1{font-family:"PS2P","Press Start 2P","Courier New",monospace;font-weight:400;font-size:clamp(15px,2.3vw,24px);line-height:1.6;letter-spacing:0;display:flex;align-items:center;gap:16px;max-width:none}
+[data-ui=pixel] .top h1::before{content:"";flex:none;width:50px;height:50px;background:linear-gradient(#0f8a6c,#0f8a6c) 0 0/20px 20px no-repeat,linear-gradient(#0f8a6c,#0f8a6c) 24px 0/20px 20px no-repeat,linear-gradient(#0f8a6c,#0f8a6c) 0 24px/20px 20px no-repeat,linear-gradient(#2d7fa3,#2d7fa3) 30px 30px/20px 20px no-repeat;transition:background-position .3s}
+[data-ui=pixel] .top h1:hover::before{background-position:0 0,24px 0,0 24px,24px 24px}
+[data-ui=pixel] .slim h1,[data-ui=pixel] .mid h1{font-size:13px;gap:12px;margin:0 0 10px}
+[data-ui=pixel] .slim h1::before,[data-ui=pixel] .mid h1::before{width:36px;height:36px;background:linear-gradient(#0f8a6c,#0f8a6c) 0 0/14px 14px no-repeat,linear-gradient(#0f8a6c,#0f8a6c) 17px 0/14px 14px no-repeat,linear-gradient(#0f8a6c,#0f8a6c) 0 17px/14px 14px no-repeat,linear-gradient(#2d7fa3,#2d7fa3) 22px 22px/14px 14px no-repeat}
+[data-ui=pixel] .slim .wrap,[data-ui=pixel] .mid .wrap{padding-bottom:10px;align-items:center}
+[data-ui=pixel] .top p,[data-ui=pixel] .pool b{color:var(--mute)}
+[data-ui=pixel] .top p{font-size:18px}
+[data-ui=pixel] .pool button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:20px}
+[data-ui=pixel] .pool button:hover{background:var(--soft);border-color:#0f8a6c;color:#0b6b54}
+[data-ui=pixel] .pool button[aria-pressed=true]{background:#0f8a6c;border-color:#0f8a6c;color:#fff}
+[data-ui=pixel] .tabs{gap:6px}
+[data-ui=pixel] .slim .tabs,[data-ui=pixel] .mid .tabs{margin:0 0 10px}
+[data-ui=pixel] .tabs a{color:var(--mute);border-radius:8px;padding:8px 14px;min-height:40px;transition:background .2s,color .2s}
+[data-ui=pixel] .tabs a:hover{background:var(--soft);color:#0b6b54}
+[data-ui=pixel] .tabs a[aria-current=page]{background:#0f8a6c;color:#fff}
+[data-ui=pixel] .lang button[aria-pressed=true]{background:#0f8a6c}
+[data-ui=pixel] .cta{border-radius:10px;transition:background .2s,transform .2s}
+[data-ui=pixel] .cta:hover:not(:disabled){filter:none;background:#0b6b54;transform:translateY(-2px)}
+[data-ui=pixel] .ghost{border-radius:10px;border:2px solid #0f8a6c;color:#0f8a6c;background:transparent;font-weight:600}
+[data-ui=pixel] .ghost:hover{background:var(--soft);color:#0b6b54}
+[data-ui=pixel] .big,[data-ui=pixel] .card{background:#fff;border-radius:12px;box-shadow:var(--pxsh)}
+[data-ui=pixel] .grp{border-radius:12px;transition:border-color .2s,transform .2s}
+[data-ui=pixel] .grp:hover{border-color:#0f8a6c;background:#fff;transform:translateY(-2px)}
+[data-ui=pixel] .grp .n{color:#0f8a6c}
+[data-ui=pixel] .big h2,[data-ui=pixel] h3.sec,[data-ui=pixel] .mod h3,[data-ui=pixel] .res h2{position:relative;padding-left:26px}
+[data-ui=pixel] .big h2::before,[data-ui=pixel] h3.sec::before,[data-ui=pixel] .mod h3::before,[data-ui=pixel] .res h2::before{content:"";position:absolute;left:0;top:.35em;width:12px;height:12px;background:#0f8a6c;box-shadow:6px 6px 0 #2d7fa3}
+[data-ui=pixel] .mod h4{color:#0b6b54}
+[data-ui=pixel] .mod{border-bottom:0;border-radius:14px;padding:20px 26px 14px;margin:0 0 10px}
+[data-ui=pixel] .mod:nth-of-type(odd){background:#ffffff}
+[data-ui=pixel] .mod:nth-of-type(even){background:var(--soft)}
+[data-ui=pixel] .mod table{background:#fff;border-radius:8px;overflow:hidden}
+[data-ui=pixel] .gh{background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:var(--pxsh)}
+[data-ui=pixel] .gh h2{font-family:"PS2P","Press Start 2P","Courier New",monospace;font-weight:400;font-size:15px;line-height:1.6}
+[data-ui=pixel] .gh .ghost{color:#0f8a6c;border-color:#0f8a6c}
+[data-ui=pixel] .key{background:#eaf3f8;border:0;border-left:6px solid #2d7fa3;border-radius:0 12px 12px 0}
+[data-ui=pixel] .key b{color:#2d7fa3}
+[data-ui=pixel] .qa{border-radius:12px;box-shadow:var(--pxsh);background:#fff}
+[data-ui=pixel] .qa-g{background:var(--soft);color:#0b6b54;border-left:6px solid #0f8a6c}
+[data-ui=pixel] .chip{border-radius:20px;background:var(--bg)}
+[data-ui=pixel] .chip:hover{border-color:#0f8a6c;background:var(--soft)}
+[data-ui=pixel] .tag.ais,[data-ui=pixel] .qa-q .tg .a{background:#0f8a6c}
+[data-ui=pixel] .mod th{background:var(--soft)}
+[data-ui=pixel] .toc button:hover{background:var(--soft);color:#0b6b54}
+[data-ui=pixel] .opt{border-radius:10px}
+[data-ui=pixel] .opt:hover:not(:disabled){border-color:#0f8a6c;background:var(--soft)}
+[data-ui=pixel] #theme-btn,[data-ui=pixel] .lang{box-shadow:var(--pxsh)}
+</style>
+
+<script type="application/json" id="bank">[{"id": "v001", "g": 1, "src": "test", "m": true, "q": "Преимущества табличной вёрстки", "o": ["Резиновый макет", "Прост для обучения вёрстке", "Кроссбраузерность", "Оптимальный (небольшой) код", "Высокая скорость загрузки", "Хорошая индексация сайта"], "c": [0, 1, 2], "x": "Табличная вёрстка проста в освоении, кроссбраузерна и даёт «резиновый» макет. Зато код громоздкий, грузится медленнее и плохо индексируется — это недостатки."}, {"id": "v002", "g": 1, "src": "test", "m": true, "q": "Преимущества вёрстки на HTML5", "o": ["Удобное расположение элементов на странице", "Кроссбраузерность", "Высокая скорость загрузки", "Интеграция видео и аудио в спецификации языка", "Хорошая индексация сайта", "Поддержка старыми версиями браузеров"], "c": [0, 1, 2, 3, 4], "x": "HTML5 даёт чистый семантический код, быстро грузится, встроенные <video>/<audio> и хорошо индексируется. Главный недостаток — слабая поддержка старыми браузерами (нужны полифиллы)."}, {"id": "v003", "g": 1, "src": "lec", "m": true, "q": "Какие типы вёрстки относятся к базовым?", "o": ["Табличная", "Блочная", "HTML5", "Grid", "Flex", "Параллаксная"], "c": [0, 1, 2, 3, 4], "x": "Базовые типы вёрстки из лекции: табличная, блочная, HTML5, Grid и Flex."}, {"id": "v004", "g": 1, "src": "test", "m": false, "q": "Какое значение свойства display установлено по умолчанию у HTML-элемента table?", "o": ["table", "block", "inline", "inherit", "none"], "c": [0], "x": "У элемента <table> значение display по умолчанию — table."}, {"id": "v005", "g": 1, "src": "test", "m": false, "q": "Где в документе может располагаться тег <script> по стандарту HTML?", "o": ["В <head> или в <body>", "Только в <head>", "Только в <body>", "Где угодно, главное чтобы был"], "c": [0], "x": "Скрипт можно подключать и в <head>, и в <body>. Чаще его ставят в конец <body>, чтобы не блокировать загрузку страницы."}, {"id": "v006", "g": 1, "src": "lec", "m": true, "q": "Какие теги являются семантическими элементами HTML5?", "o": ["header", "nav", "section", "article", "aside", "footer"], "c": [0, 1, 2, 3, 4, 5], "x": "Семантические теги HTML5: header, nav, main, section, article, aside, footer. Они описывают смысл блока, а не только его оформление."}, {"id": "v007", "g": 1, "src": "lec", "m": false, "q": "Какому символу соответствует HTML-мнемоника (спецсимвол) &lt;", "o": ["Знак «меньше» <", "Знак «больше» >", "Амперсанд &", "Кавычка \""], "c": [0], "x": "&lt; — это <, &gt; — это >, &amp; — это &, &quot; — это кавычка. Их пишут, чтобы символы не воспринимались как часть разметки."}, {"id": "v008", "g": 1, "src": "test", "m": true, "q": "На что влияет описание DOCTYPE в начале документа?", "o": ["На внешний валидатор при проверке соответствия стандарту", "На отображение и работу CSS-свойств (режим браузера)", "На наличие и отсутствие некоторых свойств в DOM", "На скорость интернет-соединения"], "c": [0, 1, 2], "x": "DOCTYPE переключает браузер между стандартным режимом и режимом совместимости (quirks mode), что влияет на отрисовку, работу CSS и DOM, а также на валидацию."}, {"id": "v009", "g": 1, "src": "test", "m": false, "q": "Для чего нужно это стилевое оформление?", "o": ["Запрещает обтекание (float) с обеих сторон элемента", "Задаёт прозрачность фона", "Центрирует элемент по горизонтали", "Очищает содержимое блока"], "c": [0], "code": "#clear { clear: both; }", "x": "clear: both отменяет обтекание плавающими (float) элементами и слева, и справа — приём для «сброса» float в блочной вёрстке."}, {"id": "v010", "g": 1, "src": "lec", "m": true, "q": "Отличия блочной вёрстки от табличной", "o": ["Основана на универсальных тегах <div>", "Лучше индексируется поисковыми системами", "Код не такой обширный", "Полностью отказывается от CSS"], "c": [0, 1, 2], "x": "Блочная вёрстка строится на <div>, даёт меньше кода и лучше индексируется. От CSS она не отказывается — наоборот, оформление выносится в стили."}, {"id": "v011", "g": 2, "src": "test", "m": false, "q": "Что такое селектор в CSS?", "o": ["Элемент CSS, указывающий, к какому элементу страницы применить стиль", "Свойство, задающее цвет текста", "Единица измерения размеров", "Тег для подключения таблицы стилей"], "c": [0], "x": "Селектор указывает, к каким элементам страницы применяются объявленные стили (по тегу, классу, идентификатору и т. д.)."}, {"id": "v012", "g": 2, "src": "test", "m": true, "q": "Укажите правильные свойства идентификатора (id)", "o": ["Стиль идентификатора имеет приоритет выше, чем у классов", "Уникален и должен быть прописан лишь один раз", "Стиль идентификатора имеет приоритет ниже, чем у классов", "Применяется к нескольким одинаковым тегам"], "c": [0, 1], "x": "Идентификатор уникален (один на страницу) и его стиль важнее стиля класса. Класс, наоборот, применяется к нескольким элементам."}, {"id": "v013", "g": 2, "src": "test", "m": true, "q": "Укажите правильные свойства класса", "o": ["Применяется к нескольким тегам", "Стиль класса имеет приоритет ниже, чем у идентификатора", "Определяется во внутренних или внешних таблицах стилей", "Уникален и прописывается лишь один раз"], "c": [0, 1, 2], "x": "Класс можно повесить на много элементов, он задаётся в таблицах стилей и уступает по приоритету идентификатору."}, {"id": "v014", "g": 2, "src": "test", "m": false, "q": "Выберите правильную запись стилевого оформления границы таблицы", "o": ["td { border: 5px dashed blue; }", ".c1 { border: 3 red dotted; }", "td1 { border: 3px; }", "#td1 { border: 3px solid green }"], "c": [0], "x": "Корректный синтаксис border — «толщина стиль цвет»: 5px dashed blue. Запись «3 red dotted» нарушает порядок и единицы."}, {"id": "v015", "g": 2, "src": "test", "m": false, "q": "Для какого элемента дано это стилевое описание?", "o": ["Псевдокласс", "Тег", "Класс", "Идентификатор", "Селектор потомка"], "c": [0], "code": "a:hover { color: #fc0; }", "x": ":hover — это псевдокласс: он описывает состояние элемента (наведение мыши), а не сам тег."}, {"id": "v016", "g": 2, "src": "test", "m": true, "q": "Какое из перечисленных свойств НЕ устанавливает прозрачность?", "o": ["transformation", "transition", "blur", "opacity", "rgba"], "c": [0, 1, 2], "x": "Прозрачность задают opacity и цвет в формате rgba (альфа-канал). transition — это анимация перехода, blur — размытие, а свойства transformation вообще не существует."}, {"id": "v017", "g": 2, "src": "test", "m": false, "q": "Какое условие в медиа-запросах описывает разрешение экрана устройства?", "o": ["resolution", "screen-size", "monochrome", "size", "color"], "c": [0], "x": "За разрешение (точек на дюйм) в медиа-запросах отвечает resolution. monochrome — число бит на пиксель в монохромном устройстве, color — глубина цвета."}, {"id": "v018", "g": 2, "src": "test", "m": false, "q": "Если элементу задано position: static, доступны ли свойства left, top, right, bottom?", "o": ["Нет", "Да, всегда", "Да, иногда"], "c": [0], "x": "При position: static (значение по умолчанию) смещения left/top/right/bottom игнорируются. Они работают при relative, absolute, fixed, sticky."}, {"id": "v019", "g": 2, "src": "test", "m": false, "q": "Что такое наследование в CSS?", "o": ["Механизм, при котором свойства элемента передаются вложенным в него элементам", "Механизм, передающий свойства ближайшим соседям элемента", "Применение одного класса сразу ко всем одинаковым тегам", "Такого понятия в CSS нет"], "c": [0], "x": "Наследование — передача ряда свойств (цвет, шрифт и др.) от родителя к потомкам. Не все свойства наследуются (например, border — нет)."}, {"id": "v020", "g": 2, "src": "test", "m": true, "q": "Какого вида селектора НЕ существует?", "o": ["Селектор наследования", "Селектор анимации", "Селектор flexbox", "Селектор идентификатора", "Сестринский (соседний) селектор", "Селектор псевдокласса"], "c": [0, 1, 2], "x": "Существуют селекторы тега, класса, идентификатора, атрибута, потомка, соседний (сестринский) и псевдоклассов. Селекторов «наследования», «анимации» и «flexbox» нет."}, {"id": "v021", "g": 2, "src": "lec", "m": true, "q": "Какие способы подключения стилей к странице существуют?", "o": ["Встроенный стиль (атрибут style)", "Внутренний стиль (тег <style> в <head>)", "Внешняя таблица (<link rel=\"stylesheet\">)", "Импорт (@import)", "Подключение через <script>"], "c": [0, 1, 2, 3], "x": "CSS подключают четырьмя способами: атрибут style, тег <style>, внешний файл через <link> и @import. Через <script> подключают JavaScript, а не стили."}, {"id": "v022", "g": 2, "src": "lec", "m": false, "q": "Как в CSS объявляется и используется пользовательская переменная?", "o": ["Объявляется как --name в :root, используется через var(--name)", "Объявляется через $name, используется через $name", "Объявляется словом var name, используется через {name}", "Переменных в чистом CSS нет"], "c": [0], "code": ":root { --color-even: #c20a78; }\ncolor: var(--color-even);", "x": "Пользовательские CSS-свойства объявляются с префиксом -- (обычно в :root) и читаются функцией var(). Запись $name — это переменные препроцессоров (Sass/Less)."}, {"id": "v023", "g": 3, "src": "lec", "m": true, "q": "Какие свойства задаются родительскому (flex-контейнеру) элементу?", "o": ["display", "flex-direction", "flex-wrap", "justify-content", "align-items", "order"], "c": [0, 1, 2, 3, 4], "x": "Контейнеру задают display:flex, flex-direction, flex-wrap, justify-content и align-items. Свойство order относится к дочерним элементам."}, {"id": "v024", "g": 3, "src": "lec", "m": true, "q": "Какие свойства задаются дочерним элементам flex-контейнера?", "o": ["order", "flex-grow", "flex-shrink", "flex-basis", "justify-content", "align-items"], "c": [0, 1, 2, 3], "x": "Дочерним элементам задают order, flex-grow, flex-shrink, flex-basis (и сокращение flex). justify-content и align-items — свойства контейнера."}, {"id": "v025", "g": 3, "src": "test", "m": true, "q": "Какое значение отсутствует у свойства justify-content?", "o": ["base-line", "column-reverse", "space-between", "inherit", "initial"], "c": [0, 1], "x": "justify-content выравнивает по главной оси: flex-start, center, space-between, space-around и т. д. (плюс глобальные inherit/initial). baseline — значение align-items, а column-reverse — значение flex-direction."}, {"id": "v026", "g": 3, "src": "lec", "m": false, "q": "Что определяет свойство flex-grow?", "o": ["Какой объём свободного пространства во flex-контейнере может занять элемент", "Возможность элемента сжиматься при нехватке места", "Базовый размер элемента до распределения пространства", "Порядок следования элементов"], "c": [0], "x": "flex-grow задаёт «жадность» элемента — сколько свободного места он занимает. За сжатие отвечает flex-shrink, за базовый размер — flex-basis, за порядок — order."}, {"id": "v027", "g": 3, "src": "test", "m": false, "q": "Чем flex-basis отличается от width?", "o": ["flex-basis задаёт базовый размер по главной оси (при row — ширину, при column — высоту), а width — всегда ширину", "flex-basis и width — полные синонимы", "flex-basis задаёт только высоту", "width работает только внутри flex-контейнера"], "c": [0], "x": "flex-basis — базовый размер элемента вдоль главной оси, поэтому при flex-direction: column он влияет на высоту. width всегда задаёт ширину. Для абсолютно позиционированных элементов flex-basis не действует."}, {"id": "v028", "g": 3, "src": "lec", "m": false, "q": "Что такое SVG?", "o": ["Масштабируемая векторная графика на основе языка разметки, расширяющего XML", "Растровый формат изображений", "Библиотека JavaScript для анимации", "Препроцессор CSS"], "c": [0], "x": "SVG (Scalable Vector Graphics) — масштабируемая векторная графика; формат на базе XML. Плюсы: масштабируемость, малый вес, лёгкое редактирование. Минус — проблемы в очень старых браузерах."}, {"id": "v029", "g": 3, "src": "lec", "m": true, "q": "Какие фигуры относятся к основным в SVG?", "o": ["rect", "circle", "line", "polyline", "div", "span"], "c": [0, 1, 2, 3], "x": "Основные фигуры SVG: rect (прямоугольник), circle (круг), line (линия), polyline (ломаная), а также ellipse и polygon. div и span — это HTML."}, {"id": "v030", "g": 3, "src": "lec", "m": false, "q": "Что такое CSS-препроцессор?", "o": ["Надстройка над CSS, добавляющая новые синтаксические возможности", "Браузерный движок для отрисовки CSS", "Валидатор CSS-кода", "Формат векторной графики"], "c": [0], "x": "Препроцессор (Sass/SCSS, Less) — надстройка над CSS: добавляет переменные, вложенность, миксины, функции, циклы. Код компилируется в обычный CSS."}, {"id": "v031", "g": 3, "src": "lec", "m": true, "q": "Какие возможности добавляет препроцессор SCSS/Sass по сравнению с чистым CSS?", "o": ["Вложенность правил", "Переменные", "Миксины", "Математические операторы и функции", "Отрисовку страницы в браузере"], "c": [0, 1, 2, 3], "x": "Sass/SCSS добавляет вложенность, переменные, миксины, наследование, операторы, функции и циклы. Отрисовкой занимается браузер, а не препроцессор."}, {"id": "v032", "g": 3, "src": "lec", "m": false, "q": "Что означает аббревиатура BEM?", "o": ["Блок, Элемент, Модификатор", "Browser Element Model", "Basic Extended Markup", "Block Event Method"], "c": [0], "x": "BEM — методология именования: Блок (независимый компонент), Элемент (часть блока) и Модификатор (вариант внешнего вида или поведения)."}, {"id": "v033", "g": 3, "src": "lec", "m": false, "q": "Как по соглашению BEM записываются элемент и модификатор?", "o": ["Элемент: блок__элемент; модификатор: блок--модификатор", "Элемент: блок-элемент; модификатор: блок.модификатор", "Элемент: блок>элемент; модификатор: блок:модификатор", "Элемент: блок__элемент; модификатор: #модификатор"], "c": [0], "code": ".reg-form__field--error { display: block; }", "x": "В BEM элемент пишется через два подчёркивания (блок__элемент), модификатор — через два дефиса (блок--мод или элемент--мод). Рекомендуется kebab-case в именах."}, {"id": "v034", "g": 3, "src": "lec", "m": true, "q": "Какие плюсы даёт методология BEM?", "o": ["Модульность и изоляция компонентов", "Низкая специфичность селекторов", "Масштабируемость и удобство поддержки", "Короткие имена классов"], "c": [0, 1, 2], "x": "BEM даёт модульность, низкую специфичность, переиспользуемость и удобство командной работы. Минус — длинные имена классов и многословность разметки."}, {"id": "v035", "g": 4, "src": "lec", "m": false, "q": "Расположите этапы проектирования в правильном порядке", "o": ["Эскиз → вайрфрейм → прототип → дизайн-концепция → макет → шаблон", "Макет → шаблон → прототип → эскиз → вайрфрейм → дизайн", "Прототип → эскиз → макет → дизайн → вайрфрейм → шаблон", "Дизайн → макет → эскиз → прототип → шаблон → вайрфрейм"], "c": [0], "x": "Сначала набрасывают эскиз, затем каркас-вайрфрейм, по нему делают прототип, далее дизайн-концепцию, затем макет и готовый шаблон."}, {"id": "v036", "g": 4, "src": "lec", "m": false, "q": "Что такое эскиз (скетч) в прототипировании?", "o": ["План организации информации на странице", "Готовый графический дизайн страницы", "Программный код страницы", "Полнофункциональный интерактивный прототип"], "c": [0], "x": "Эскиз (скетч) — быстрый набросок, план размещения информации на странице. Ключевые критерии: простота, удобство, функциональность, ориентация на целевую аудиторию."}, {"id": "v037", "g": 4, "src": "lec", "m": false, "q": "Что такое вайрфрейм (Wireframe)?", "o": ["Схематичный каркас страницы без детального дизайна", "Готовый макет со всей графикой", "Анимация переходов между страницами", "Серверный код страницы"], "c": [0], "x": "Вайрфрейм — это каркас (схема) страницы: расположение блоков без цветов, шрифтов и графики. Детальное оформление появляется позже, на этапе дизайна и макета."}, {"id": "v038", "g": 4, "src": "lec", "m": true, "q": "Какие преимущества относятся к динамическому прототипу (в сравнении со статическим)?", "o": ["Адаптивность к размерам экрана", "Интерактивность", "Быстрота создания", "Низкая стоимость"], "c": [0, 1], "x": "Динамический прототип интерактивен и адаптивен, но дороже и дольше в создании. Статический прототип дешевле и быстрее, но без интерактива."}, {"id": "v039", "g": 4, "src": "lec", "m": false, "q": "Как называется «рыбный» текст-заполнитель, который используют в прототипах?", "o": ["Lorem Ipsum", "Hello World", "Placeholder.js", "Dummy HTML"], "c": [0], "x": "«Рыба» — текст-заполнитель Lorem Ipsum. Если готового текста нет, в прототип вставляют его, чтобы показать расположение и объём контента."}, {"id": "v040", "g": 4, "src": "lec", "m": true, "q": "Какие требования предъявляются к прототипу?", "o": ["Высокая скорость создания", "Скорость внесения изменений", "Интерактивность", "Доступность для всех участников процесса", "Готовый production-код"], "c": [0, 1, 2, 3], "x": "Прототип должен быстро создаваться и меняться, быть интерактивным, детализированным и доступным команде на общей площадке. Готовый код — это уже не прототип."}, {"id": "v041", "g": 4, "src": "lec", "m": true, "q": "Какие инструменты используются для прототипирования?", "o": ["Figma", "Axure", "Photoshop как необязательный вариант", "MySQL"], "c": [0, 1, 2], "x": "Прототипы делают в Figma и Axure, иногда в графических редакторах. MySQL — система управления базами данных, к прототипированию интерфейса отношения не имеет."}, {"id": "v042", "g": 4, "src": "lec", "m": false, "q": "Что такое Mockup (мокап)?", "o": ["Технический дизайн — детальный макет с оформлением", "Схематичный каркас без графики", "Бумажный набросок идеи", "Файл с программным кодом"], "c": [0], "x": "Mockup (мокап) — это технический дизайн, детализированный макет, показывающий итоговое оформление (в отличие от схематичного вайрфрейма)."}, {"id": "v043", "g": 4, "src": "lec", "m": true, "q": "Какие методы прототипирования выделяют?", "o": ["Бумажное прототипирование", "С помощью специальных программ", "С помощью графических программ", "Прототипирование на сервере"], "c": [0, 1, 2], "x": "Прототип можно собрать на бумаге, в специальных программах (Figma, Axure) или в графических редакторах."}, {"id": "v044", "g": 5, "src": "lec", "m": true, "q": "Какие типы данных есть в JavaScript?", "o": ["Скалярные: Boolean, Number, String", "Смешанные: Array, Object", "Специальные: null, undefined, function", "Строго типизированные: int, char, float"], "c": [0, 1, 2], "x": "В JS типы делят на скалярные (Boolean, Number, String), смешанные (Array, Object) и специальные (null, undefined, function). Жёсткой типизации (int/char/float) нет — тип определяется динамически."}, {"id": "v045", "g": 5, "src": "test", "m": true, "q": "Какие ограничения существуют на переменную в JavaScript?", "o": ["Ограничение на выделяемый объём памяти", "Ограничение на применяемые операторы", "Ограничение на алфавит (допустимые символы имени)", "Ограничение на обязательное указание типа"], "c": [0, 1, 2], "x": "Переменная ограничена объёмом памяти, набором операторов и алфавитом имени (буквы, цифры, _, $; не с цифры). Тип указывать не требуется — типизация динамическая."}, {"id": "v046", "g": 5, "src": "test", "m": false, "q": "Что проверяет оператор строгого равенства a === b?", "o": ["Равны ли операнды по значению И одного ли они типа", "Равны ли операнды только по значению, с приведением типов", "Ссылаются ли переменные на одну область памяти в любом случае", "Больше ли a, чем b"], "c": [0], "x": "=== (тождественное равенство) возвращает true, только если операнды равны по значению и имеют одинаковый тип. Оператор == сравнивает с приведением типов."}, {"id": "v047", "g": 5, "src": "lec", "m": false, "q": "Что выведет данный код?", "o": ["больше", "меньше", "true", "undefined"], "c": [0], "code": "var a = 7;\nvar s = a > 5 ? 'больше' : 'меньше';\nconsole.log(s);", "x": "Тернарный оператор условие ? выражение1 : выражение2. Так как 7 > 5 истинно, s получает значение 'больше'."}, {"id": "v048", "g": 5, "src": "lec", "m": true, "q": "Как работают логические операторы в JavaScript?", "o": ["&& возвращает истину, только если оба операнда истинны", "|| возвращает ложь, только если оба операнда ложны", "! инвертирует логическое значение операнда", "&& возвращает истину, если истинен хотя бы один операнд"], "c": [0, 1, 2], "x": "&& (И) истинно только при обоих истинных операндах, || (ИЛИ) ложно только при обоих ложных, ! инвертирует значение."}, {"id": "v049", "g": 5, "src": "test", "m": true, "q": "Какие из перечисленных способов корректно выводят данные?", "o": ["console.log()", "console.error()", "document.write()", "console.write()", "document.print()"], "c": [0, 1, 2], "x": "Вывод: console.log(), console.error()/console.warn() в консоль и document.write() в документ. Методов console.write() и document.print() не существует."}, {"id": "v050", "g": 5, "src": "test", "m": false, "q": "Что выведет этот код?", "o": ["2", "0", "true", "undefined"], "c": [0], "code": "console.log( 0 || '' || 2 || undefined || true || false );", "x": "Оператор || возвращает первый истинный операнд. 0 и '' ложны, поэтому результатом будет первое истинное значение — 2."}, {"id": "v051", "g": 5, "src": "lec", "m": false, "q": "Что выведет этот код?", "o": ["Да (true)", "Нет (false)", "Ошибку", "undefined"], "c": [0], "code": "console.log( 'ёжик' > 'яблоко' );", "x": "Строки сравниваются посимвольно по Unicode. Код буквы «ё» (1105) больше кода «я» (1103), поэтому сравнение возвращает true."}, {"id": "v052", "g": 5, "src": "test", "m": false, "q": "Какая из перечисленных арифметических операций приведёт к ошибке выполнения в JavaScript?", "o": ["Ни одна из перечисленных", "Деление на ноль", "Умножение числа на строку", "Извлечение корня из отрицательного числа"], "c": [0], "x": "В JS деление на ноль даёт Infinity, умножение на нечисловую строку — NaN, корень из отрицательного — NaN. Ошибку выполнения эти операции не вызывают."}, {"id": "v053", "g": 5, "src": "test", "m": false, "q": "Что выведет этот код?", "o": ["NaN", "0", "undefined", "Ошибку"], "c": [0], "code": "console.log( null + undefined );", "x": "Number(null) = 0, Number(undefined) = NaN; 0 + NaN = NaN. (В студенческих шпорах иногда ошибочно пишут «ошибка» — это неверно.)", "disp": true}, {"id": "v054", "g": 5, "src": "test", "m": false, "q": "Что выведет этот код?", "o": ["Infinity", "Ошибку деления на ноль", "NaN", "0"], "c": [0], "code": "console.log( 1 / 0 );", "x": "Деление положительного числа на ноль в JavaScript даёт Infinity, а не ошибку."}, {"id": "v055", "g": 5, "src": "lec", "m": false, "q": "В чём разница между префиксным (++i) и постфиксным (i++) инкрементом?", "o": ["В значении, которое возвращает выражение: ++i возвращает уже увеличенное значение, i++ — прежнее", "Разницы нет", "++i увеличивает на 2, i++ на 1", "i++ работает только в циклах"], "c": [0], "x": "Обе формы увеличивают переменную на 1. Отличается возвращаемое значение: ++i отдаёт новое значение, i++ — старое (до увеличения)."}, {"id": "v056", "g": 6, "src": "test", "m": false, "q": "Что выведет этот код?", "o": ["es fortun", "es fo", "tes fortun", "es fortuna"], "c": [0], "code": "var s = 'Fortes fortuna adiuvat';\nconsole.log( s.substr(4, 9) );", "x": "substr(start, length) берёт length символов начиная с индекса start. С индекса 4 девять символов — «es fortun»."}, {"id": "v057", "g": 6, "src": "test", "m": false, "q": "Что выведет этот код?", "o": ["es fo", "es fortun", "tes f", "es for"], "c": [0], "code": "var s = 'Fortes fortuna adiuvat';\nconsole.log( s.substring(4, 9) );", "x": "substring(start, end) возвращает символы с индекса start до end (не включая end). Индексы 4..8 — это «es fo». Сравните с substr, где второй аргумент — длина."}, {"id": "v058", "g": 6, "src": "test", "m": false, "q": "Что выведет этот код?", "o": ["10", "11", "14", "is a Test"], "c": [0], "code": "var s = 'This is a Test';\nconsole.log( s.lastIndexOf('T') );", "x": "lastIndexOf ищет последнее вхождение. Последняя 'T' стоит в слове Test на индексе 10."}, {"id": "v059", "g": 6, "src": "test", "m": false, "q": "Что выведет этот код?", "o": ["Hn", "Hn (с пробелом)", "H", "Ошибку"], "c": [0], "code": "console.log( 'H'.concat('n') );", "x": "Метод concat склеивает строки: 'H'.concat('n') даёт 'Hn'."}, {"id": "v060", "g": 6, "src": "lec", "m": true, "q": "Какие методы и свойства применимы к строкам?", "o": ["length", "indexOf()", "substring()", "toUpperCase()", "push()"], "c": [0, 1, 2, 3], "x": "У строк есть length, indexOf, substring/substr/slice, toUpperCase/toLowerCase, charAt, split и др. push() — метод массива, к строкам он неприменим."}, {"id": "v061", "g": 6, "src": "lec", "m": false, "q": "Поддерживает ли JavaScript регулярные выражения «из коробки»?", "o": ["Да, встроенная поддержка есть", "Нет, нужна внешняя библиотека", "Только в Node.js", "Только через регулярный класс RegExpLib"], "c": [0], "x": "Регулярные выражения встроены в язык: литералы /.../ и объект RegExp. Используются флаги i, g, m, s, u, y."}, {"id": "v062", "g": 6, "src": "lec", "m": false, "q": "Какой управляющий символ обозначает перенос строки?", "o": ["\\n", "\\r", "\\t", "\\b"], "c": [0], "x": "\\n — перенос строки (new line), \\r — возврат каретки, \\t — табуляция, \\b — забой."}, {"id": "v063", "g": 6, "src": "lec", "m": true, "q": "Что верно про метод setTimeout()?", "o": ["Выполняет переданный код один раз через заданную задержку", "Возвращает идентификатор таймера для возможной отмены", "Повторяет код через равные промежутки бесконечно", "Останавливает выполнение всей страницы на время задержки"], "c": [0, 1], "x": "setTimeout запускает функцию однократно через задержку и возвращает id таймера (для clearTimeout). Повторный запуск через интервалы — это setInterval. Страница при этом не блокируется."}, {"id": "v064", "g": 6, "src": "lec", "m": false, "q": "Какой метод предназначен для многократного выполнения кода через равные промежутки времени?", "o": ["setInterval()", "setTimeout()", "setRepeat()", "setLoop()"], "c": [0], "x": "setInterval(func, delay) вызывает функцию регулярно через delay мс, пока не вызовут clearInterval. setTimeout срабатывает один раз."}, {"id": "v065", "g": 6, "src": "lec", "m": false, "q": "Как правильно отложить вывод приветствия на 5 секунд?", "o": ["setTimeout(function(){ alert('Привет!'); }, 5000);", "setTimeout(alert('Привет!'), 5000);", "setTimeout(5000, alert('Привет!'));", "wait(5000); alert('Привет!');"], "c": [0], "x": "В setTimeout передают саму функцию и задержку в мс. Вариант alert('Привет!') сразу вызовет alert и передаст в setTimeout его результат (undefined)."}, {"id": "v066", "g": 6, "src": "lec", "m": false, "q": "Какой из вариантов — корректное объявление функции через функциональное выражение?", "o": ["var func = function() { ... };", "function func = function() { ... };", "var function func() { ... };", "func = function: { ... };"], "c": [0], "x": "Функциональное выражение присваивают переменной: var func = function(){...}. Слово function в начале начинает объявление функции, а не выражение."}, {"id": "v067", "g": 6, "src": "lec", "m": false, "q": "Что произойдёт при выполнении этого кода?", "o": ["Ошибка: переменная ещё не содержит функцию на момент вызова", "Выведется 'Hi'", "Ничего не произойдёт", "Функция вызовется дважды"], "c": [0], "code": "abc();\nvar abc = function() { alert('Hi'); };", "x": "Поднимается (hoisting) только объявление var abc (= undefined), но не присваивание функции. На момент вызова abc ещё undefined — TypeError. А вот function abc(){} поднялась бы целиком."}, {"id": "v068", "g": 6, "src": "lec", "m": false, "q": "Сколько параметров можно передать функции в JavaScript?", "o": ["Любое количество — лишние попадают в arguments, недостающие станут undefined", "Строго столько, сколько указано при объявлении", "Не более 255", "Ровно один"], "c": [0], "x": "JS не проверяет число аргументов: лишние доступны через arguments (или rest-параметр), недостающие получают значение undefined."}, {"id": "v069", "g": 7, "src": "lec", "m": true, "q": "Какие конструкции являются циклами в JavaScript?", "o": ["for", "while", "do...while", "for...in / for...of", "loop...until"], "c": [0, 1, 2, 3], "x": "Циклы в JS: for, while, do...while, а также for...in (по ключам) и for...of (по значениям). Конструкции loop...until нет."}, {"id": "v070", "g": 7, "src": "test", "m": false, "q": "Какой из вариантов корректно создаёт массив?", "o": ["var pattern = ['a', 'b', 'c'];", "var pattern = new Array['a','b','c'];", "var pattern[] = {'a','b','c'};", "array pattern = ('a','b','c');"], "c": [0], "x": "Массив создают литералом [ ... ] или конструктором new Array('a','b','c') (с круглыми скобками). Квадратные скобки у new Array и запись pattern[]={} некорректны."}, {"id": "v071", "g": 7, "src": "test", "m": true, "q": "Какие записи синтаксически корректно создают объект?", "o": ["var obj = {};", "var obj = new Object();", "var obj = Object();", "var obj = new Object[];"], "c": [0, 1, 2], "x": "Объект создают литералом {}, через new Object() и даже Object() (вызов как функции). Запись new Object[] некорректна."}, {"id": "v072", "g": 7, "src": "test", "m": false, "q": "Что выведет этот код?", "o": ["6", "5", "2", "undefined"], "c": [0], "code": "var a = [];\na[5] = 10;\nconsole.log( a.length );", "x": "Присваивание по индексу 5 растягивает массив: length становится 6 (индексы 0..5), остальные элементы — пустые."}, {"id": "v073", "g": 7, "src": "test", "m": false, "q": "Что выведет этот код?", "o": [",,", "undefined", "3", "пустую строку"], "c": [0], "code": "console.log( new Array(3).toString() );", "x": "new Array(3) создаёт массив из трёх пустых элементов. toString соединяет их запятыми, давая строку из двух запятых — ',,'."}, {"id": "v074", "g": 7, "src": "lec", "m": false, "q": "Какой метод переставляет элементы массива в обратном порядке?", "o": ["reverse()", "sort()", "join()", "split()"], "c": [0], "x": "reverse() меняет порядок элементов на обратный (на месте). sort() сортирует, join() склеивает в строку, split() — это метод строки."}, {"id": "v075", "g": 7, "src": "test", "m": false, "q": "Что выведет этот код?", "o": ["4", "2", "22", "Ошибку"], "c": [0], "code": "var obj = { '0': 1, 0: 2 };\nconsole.log( obj['0'] + obj[0] );", "x": "Ключи объекта — строки, поэтому '0' и 0 — один и тот же ключ; второе значение (2) перезаписывает первое. obj['0'] и obj[0] оба равны 2, сумма — 4."}, {"id": "v076", "g": 7, "src": "lec", "m": false, "q": "Эквивалентны ли записи obj.test = 5 и obj['test'] = 5?", "o": ["Да, это два способа обратиться к одному свойству", "Нет, они создают разные свойства", "Только если test — число", "Нет, вторая запись вызовет ошибку"], "c": [0], "x": "Точечная и скобочная нотации обращаются к одному свойству. Скобочная нужна, когда имя в переменной или содержит недопустимые для точки символы."}, {"id": "v077", "g": 7, "src": "test", "m": true, "q": "Какие из записей корректно обратятся к третьему элементу массива en в этом объекте?", "o": ["arr.en[2]", "arr['en'][2]", "arr['en']['2']", "arr.en['2']", "arr.en.2"], "c": [0, 1, 2, 3], "code": "var arr = { ru: ['а','б','в'], en: ['a','b','c'] };", "x": "К свойству можно обратиться через точку или скобки, а индекс массива можно писать числом или строкой ('2' приводится к числу). Нельзя только arr.en.2 — после точки нельзя число."}, {"id": "v078", "g": 7, "src": "lec", "m": false, "q": "Как в прототипном ООП JavaScript создаётся «класс» и его методы?", "o": ["Функцией-конструктором, методы добавляются в её prototype", "Ключевым словом struct", "Через тег <class> в HTML", "Через оператор typeof"], "c": [0], "code": "function Person(name){ this.name = name; }\nPerson.prototype.hi = function(){ return 'Hi, ' + this.name; };", "x": "В прототипном ООП объект создаётся функцией-конструктором (вызов через new), а общие методы кладут в Constructor.prototype, откуда их наследуют экземпляры."}, {"id": "v079", "g": 7, "src": "lec", "m": false, "q": "Чем является свойство prototype у функции-конструктора?", "o": ["Обычным объектом, чьи свойства наследуют экземпляры, созданные через new", "Копией самой функции", "Массивом всех экземпляров", "Зарезервированным числом"], "c": [0], "x": "Function.prototype — обычный объект. При создании объекта через new он становится прототипом экземпляра, и экземпляр наследует его свойства и методы."}, {"id": "v080", "g": 7, "src": "lec", "m": false, "q": "Чем отличаются методы call и apply?", "o": ["call принимает аргументы списком, apply — массивом", "apply вызывает функцию, а call только возвращает её", "call работает только с объектами, apply только с массивами", "Отличий нет"], "c": [0], "code": "func.call(obj, a, b);\nfunc.apply(obj, [a, b]);", "x": "И call, и apply вызывают функцию с заданным this. Разница в передаче аргументов: call — перечислением, apply — одним массивом."}, {"id": "v081", "g": 8, "src": "lec", "m": true, "q": "Что из перечисленного относится к объектам BOM (Browser Object Model)?", "o": ["window", "navigator", "screen", "history", "location"], "c": [0, 1, 2, 3, 4], "x": "BOM даёт доступ к возможностям браузера независимо от содержимого страницы: window, navigator, screen, history, location."}, {"id": "v082", "g": 8, "src": "lec", "m": false, "q": "Как получить элемент по его идентификатору и изменить его содержимое?", "o": ["document.getElementById('box').innerHTML = '<h2>текст</h2>';", "document.getElement('box').value = '<h2>текст</h2>';", "document.id('box').text = '<h2>текст</h2>';", "window.getById('box').html = 'текст';"], "c": [0], "x": "Элемент по id берут через document.getElementById(id), а HTML-содержимое меняют свойством innerHTML."}, {"id": "v083", "g": 8, "src": "lec", "m": true, "q": "Какие методы предназначены для поиска элементов в документе?", "o": ["getElementById()", "getElementsByTagName()", "querySelector()", "querySelectorAll()", "appendChild()"], "c": [0, 1, 2, 3], "x": "Поиск: getElementById, getElementsByTagName/ClassName, querySelector и querySelectorAll. appendChild добавляет узел, а не ищет."}, {"id": "v084", "g": 8, "src": "lec", "m": false, "q": "Чем отличаются псевдоклассы :nth-child и :nth-of-type?", "o": [":nth-child нумерует среди всех детей, :nth-of-type — только среди элементов того же типа", "Это полные синонимы", ":nth-child работает только для списков", ":nth-of-type выбирает по id"], "c": [0], "x": ":nth-child(n) отсчитывает порядковый номер среди всех детей родителя, а :nth-of-type(n) — только среди элементов того же тега."}, {"id": "v085", "g": 8, "src": "lec", "m": false, "q": "Как создать новый элемент и добавить его последним в контейнер?", "o": ["var p = document.createElement('p'); container.appendChild(p);", "var p = new Element('p'); container.add(p);", "var p = document.newNode('p'); container.push(p);", "document.createTag('p').into(container);"], "c": [0], "x": "Элемент создают через document.createElement(tag), заполняют (innerHTML и др.) и вставляют методом appendChild (в конец) или insertBefore (перед узлом)."}, {"id": "v086", "g": 8, "src": "lec", "m": true, "q": "Что относится к событиям мыши?", "o": ["click", "dblclick", "mouseover", "contextmenu", "keydown"], "c": [0, 1, 2, 3], "x": "События мыши: mousedown, mouseup, click, dblclick, contextmenu, mouseover/mouseout, mousemove, mouseenter/mouseleave. keydown — событие клавиатуры."}, {"id": "v087", "g": 8, "src": "lec", "m": false, "q": "В каком порядке возникают события при одиночном щелчке мышью?", "o": ["mousedown → mouseup → click", "click → mousedown → mouseup", "mouseup → click → mousedown", "click → mouseup → mousedown"], "c": [0], "x": "При щелчке сначала нажимается кнопка (mousedown), затем отпускается (mouseup), и только потом генерируется click."}, {"id": "v088", "g": 8, "src": "lec", "m": true, "q": "Какие события относятся к клавиатурным?", "o": ["keydown", "keypress", "keyup", "click"], "c": [0, 1, 2], "x": "Клавиатурные события: keydown (клавиша нажата), keypress (нажат печатаемый символ), keyup (клавиша отпущена). click — событие мыши."}, {"id": "v089", "g": 8, "src": "test", "m": false, "q": "Какое событие НЕ может быть вызвано щелчком мыши?", "o": ["onkeydown", "onclick", "ondblclick", "oncontextmenu"], "c": [0], "x": "onkeydown — клавиатурное событие, кликом его не вызвать. Остальные (click, dblclick, contextmenu) инициируются мышью."}, {"id": "v090", "g": 8, "src": "lec", "m": false, "q": "Как назначить обработчик события современным способом?", "o": ["elem.addEventListener('click', handler);", "elem.setEvent('click', handler);", "elem.on('click') = handler;", "elem.event = click(handler);"], "c": [0], "code": "var elem = document.getElementById('btn');\nelem.addEventListener('click', function(){ alert('!'); });", "x": "Рекомендуемый способ — addEventListener(тип, обработчик): можно навесить несколько обработчиков и управлять фазой. Устаревший вариант — свойство elem.onclick."}, {"id": "v091", "g": 8, "src": "lec", "m": false, "q": "Что содержит свойство event.target в обработчике события?", "o": ["Элемент, на котором изначально произошло событие", "Родительский элемент документа", "Тип события в виде строки", "Координаты курсора"], "c": [0], "code": "div.addEventListener('click', function(e){\n  alert( e.target.tagName );\n});", "x": "event.target — это самый глубокий элемент, на котором произошло событие. Тип события хранится в event.type, а элемент-обработчик — в this / currentTarget."}, {"id": "v092", "g": 8, "src": "lec", "m": true, "q": "Какие события относятся к перетаскиванию (Drag and Drop)?", "o": ["dragstart", "dragover", "drop", "dragend", "mousewheel"], "c": [0, 1, 2, 3], "x": "События перетаскивания: dragstart, drag, dragend у источника и dragenter, dragleave, dragover, drop у цели. Данные переносят через event.dataTransfer, а на цели нужен preventDefault."}, {"id": "v093", "g": 2, "src": "auth", "m": false, "q": "Какого цвета будет текст в элементе?", "code": "#box { color: red; }\n.box  { color: blue; }\n\n<div id=\"box\" class=\"box\">Текст</div>", "o": ["Красный", "Синий", "Чёрный", "Зависит от порядка правил"], "c": [0], "x": "Селектор идентификатора (#box) специфичнее селектора класса (.box), поэтому побеждает red. Порядок правил тут не важен — решает специфичность."}, {"id": "v094", "g": 2, "src": "auth", "m": false, "q": "Какого цвета будет абзац?", "code": "p { color: green; }\np { color: orange; }", "o": ["Оранжевый", "Зелёный", "Коричневый (смешение)", "Чёрный"], "c": [0], "x": "При одинаковой специфичности побеждает правило, записанное ниже. Поэтому применяется orange."}, {"id": "v095", "g": 2, "src": "auth", "m": false, "q": "Какова ширина области содержимого блока?", "code": ".b {\n  width: 100px;\n  padding: 10px;\n  box-sizing: border-box;\n}", "o": ["80px", "100px", "120px", "90px"], "c": [0], "x": "При box-sizing: border-box в width входят padding и border. Содержимое = 100 − 10 − 10 = 80px. Без border-box ширина содержимого осталась бы 100px, а блок занял бы 120px."}, {"id": "v096", "g": 3, "src": "auth", "m": false, "q": "Как распределится ширина трёх блоков?", "code": ".row { display: flex; }\n.row > div { flex: 1; }\n\n<div class=\"row\"><div>1</div><div>2</div><div>3</div></div>", "o": ["Каждый займёт равную треть ширины контейнера", "Каждый по содержимому, слева", "Первый займёт всё место", "По 100% каждый, в столбик"], "c": [0], "x": "flex: 1 для всех дочерних элементов задаёт одинаковый коэффициент роста, поэтому свободное место делится поровну — по трети на блок."}, {"id": "v097", "g": 3, "src": "auth", "m": false, "q": "Вдоль какой оси выстроятся элементы?", "code": ".row {\n  display: flex;\n  flex-direction: column;\n}", "o": ["По вертикали (главная ось — вертикальная)", "По горизонтали в ряд", "По диагонали", "Элементы наложатся друг на друга"], "c": [0], "x": "flex-direction: column делает главную ось вертикальной, поэтому элементы идут сверху вниз. При этом justify-content управляет вертикалью, а align-items — горизонталью."}, {"id": "v098", "g": 5, "src": "auth", "m": false, "q": "Что выведет этот код?", "code": "console.log( typeof null );", "o": ["object", "null", "undefined", "boolean"], "c": [0], "x": "Известная особенность JavaScript: typeof null возвращает 'object'. Это историческая ошибка языка, которую оставили для совместимости."}, {"id": "v099", "g": 5, "src": "auth", "m": false, "q": "Что выведет этот код?", "code": "console.log( '5' + 3 );\nconsole.log( '5' - 3 );", "o": ["53 и 2", "8 и 2", "53 и 53", "8 и 8"], "c": [0], "x": "Оператор + со строкой выполняет конкатенацию: '5' + 3 → '53'. Оператор − приводит строку к числу: '5' − 3 → 2."}, {"id": "v100", "g": 5, "src": "auth", "m": false, "q": "Что выведет этот код?", "code": "console.log( 2 + 2 + '1' );", "o": ["41", "221", "5", "'221'"], "c": [0], "x": "Вычисление идёт слева направо: 2 + 2 = 4, затем 4 + '1' — конкатенация в строку '41'."}, {"id": "v101", "g": 5, "src": "auth", "m": false, "q": "Что выведет этот код?", "code": "console.log( typeof NaN );", "o": ["number", "NaN", "undefined", "object"], "c": [0], "x": "NaN (Not a Number) формально имеет тип number, поэтому typeof NaN === 'number'."}, {"id": "v102", "g": 5, "src": "auth", "m": false, "q": "Что выведет этот код?", "code": "console.log( Boolean(''), Boolean('0') );", "o": ["false true", "false false", "true true", "true false"], "c": [0], "x": "Пустая строка '' ложна (false), а непустая строка '0' истинна (true) — важно, что строка '0' НЕ равна числу 0 при приведении к логическому типу."}, {"id": "v103", "g": 5, "src": "auth", "m": false, "q": "Что выведет этот код?", "code": "console.log( 10 % 3 );", "o": ["1", "3", "0", "3.33"], "c": [0], "x": "Оператор % возвращает остаток от деления: 10 делится на 3 с остатком 1."}, {"id": "v104", "g": 5, "src": "auth", "m": false, "q": "Что выведет этот код?", "code": "const n = 5;\nconsole.log( `n = ${n > 3 ? 'big' : 'small'}` );", "o": ["n = big", "n = small", "n = 5", "big"], "c": [0], "x": "В шаблонной строке ${...} вычисляется выражение. Тернарный оператор: 5 > 3 истинно, значит 'big'. Результат — 'n = big'."}, {"id": "v105", "g": 6, "src": "auth", "m": false, "q": "Что выведет этот код?", "code": "console.log( 'a,b,c'.split(',').length );", "o": ["3", "1", "5", "2"], "c": [0], "x": "split(',') разбивает строку по запятой в массив ['a','b','c'], его длина — 3."}, {"id": "v106", "g": 6, "src": "auth", "m": false, "q": "Что выведет этот код?", "code": "function make() {\n  let n = 0;\n  return () => ++n;\n}\nconst next = make();\nnext();\nnext();\nconsole.log( next() );", "o": ["3", "1", "0", "undefined"], "c": [0], "x": "Это замыкание: внутренняя функция помнит переменную n. После трёх вызовов next() значение n становится 3."}, {"id": "v107", "g": 6, "src": "auth", "m": false, "q": "Что выведет этот код?", "code": "function f(a, b = 5) {\n  return a + b;\n}\nconsole.log( f(3) );", "o": ["8", "3", "35", "NaN"], "c": [0], "x": "Второй аргумент не передан, поэтому используется значение по умолчанию b = 5. Результат: 3 + 5 = 8."}, {"id": "v108", "g": 6, "src": "auth", "m": false, "q": "Что выведет этот код?", "code": "console.log( 'Hello'.indexOf('l') );", "o": ["2", "3", "1", "l"], "c": [0], "x": "indexOf возвращает индекс первого вхождения. В 'Hello' первая 'l' стоит на позиции 2 (H=0, e=1, l=2)."}, {"id": "v109", "g": 7, "src": "auth", "m": false, "q": "Что выведет этот код?", "code": "console.log( [10, 2, 1].sort().join(',') );", "o": ["1,10,2", "1,2,10", "10,2,1", "2,1,10"], "c": [0], "x": "Известная ловушка: sort() без функции сравнения сортирует как СТРОКИ (лексикографически). '10' < '2', поэтому порядок 1, 10, 2. Для чисел нужно sort((a,b) => a - b)."}, {"id": "v110", "g": 7, "src": "auth", "m": false, "q": "Что выведет этот код?", "code": "console.log( [1, 2, 3, 4].reduce((a, b) => a + b, 0) );", "o": ["10", "0", "1234", "24"], "c": [0], "x": "reduce сворачивает массив: начиная с 0, прибавляет каждый элемент. 0+1+2+3+4 = 10."}, {"id": "v111", "g": 7, "src": "auth", "m": false, "q": "Что выведет этот код?", "code": "console.log( [1, 2, 3, 4].filter(x => x % 2 === 0).join(',') );", "o": ["2,4", "1,3", "1,2,3,4", "4"], "c": [0], "x": "filter оставляет элементы, для которых условие истинно. Чётные (остаток от деления на 2 равен 0) — это 2 и 4."}, {"id": "v112", "g": 7, "src": "auth", "m": false, "q": "Что выведет этот код?", "code": "const obj = { a: 1, b: 2, c: 3 };\nconsole.log( Object.keys(obj).length );", "o": ["3", "2", "6", "1"], "c": [0], "x": "Object.keys возвращает массив ключей объекта: ['a','b','c']. Его длина — 3."}, {"id": "v113", "g": 7, "src": "auth", "m": false, "q": "Что выведет этот код?", "code": "function Cat(name) {\n  this.name = name;\n}\nCat.prototype.say = function() {\n  return this.name + ' meow';\n};\nconsole.log( new Cat('Tom').say() );", "o": ["Tom meow", "undefined meow", "Cat meow", "name meow"], "c": [0], "x": "Метод say добавлен в прототип, экземпляр new Cat('Tom') наследует его. this.name равно 'Tom', поэтому результат 'Tom meow'."}, {"id": "v114", "g": 7, "src": "auth", "m": false, "q": "Что выведет этот код?", "code": "const a = [1, 2];\na.push(3);\na.push(4);\nconsole.log( a.length );", "o": ["4", "2", "3", "6"], "c": [0], "x": "push добавляет элемент в конец массива. После двух вызовов массив [1,2,3,4], его длина — 4."}, {"id": "v115", "g": 8, "src": "auth", "m": false, "q": "Что выведет этот код?", "code": "<p id=\"x\">Привет <b>мир</b></p>\n\nconsole.log( document.getElementById('x').textContent );", "o": ["Привет мир", "Привет <b>мир</b>", "мир", "Привет"], "c": [0], "x": "textContent возвращает только текст элемента и всех вложенных узлов, без HTML-тегов. Чтобы получить разметку с тегами, используют innerHTML."}, {"id": "v116", "g": 8, "src": "auth", "m": false, "q": "Что выведет этот код?", "code": "<div class=\"box\"></div>\n\ndiv.classList.add('active');\ndiv.classList.toggle('active');\nconsole.log( div.className );", "o": ["box", "box active", "active", ""], "c": [0], "x": "add добавляет класс 'active', а toggle тут же его снимает (так как он уже есть). Остаётся исходный класс 'box'."}]</script>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-router" viewBox="0 0 64 40"><path d="M2 12v16a30 9 0 0 0 60 0V12z" fill="var(--rtd)"/><ellipse cx="32" cy="12" rx="30" ry="9" fill="var(--rt)"/><path d="M20 7l24 10M44 7L20 17" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M41 15.5l3 1.5-1.5-3M23 15.5l-3 1.5 1.5-3M41 8.5l3-1.5-1.5 3M23 8.5L20 7l1.5 3" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-switch" viewBox="0 0 64 30"><path d="M10 2h52l-8 8H2z" fill="var(--rtl)"/><path d="M2 10h52v18H2z" fill="var(--rt)"/><path d="M54 10l8-8v18l-8 8z" fill="var(--rtd)"/><path d="M14 6h28M42 6l-3-2M14 6l3 2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M10 19h34M44 19l-4-3M10 19l4 3" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-pc" viewBox="0 0 40 40"><rect x="5" y="2" width="30" height="23" rx="2" fill="var(--rtd)"/><rect x="8" y="5" width="24" height="17" fill="var(--rt)"/><path d="M16 25h8l2 6H14z" fill="var(--rtd)"/><rect x="8" y="31" width="24" height="5" rx="1.5" fill="var(--rt)"/></symbol>
+    <symbol id="i-server" viewBox="0 0 30 44"><path d="M2 6h20v36H2z" fill="var(--rt)"/><path d="M2 6l6-4h20l-6 4z" fill="var(--rtl)"/><path d="M22 6l6-4v36l-6 4z" fill="var(--rtd)"/><rect x="6" y="12" width="12" height="7" fill="none" stroke="#fff" stroke-width="1.5"/><path d="M6 25h12M6 29h12" stroke="#fff" stroke-width="1.2"/></symbol>
+  </defs>
+</svg>
+
+<script>
+{
+const BANK = JSON.parse(document.getElementById('bank').textContent);
+const BY = Object.fromEntries(BANK.map(q => [q.id, q]));
+const GROUPS = [
+  {g:1, m:'1. Вёрстка и HTML', t:'Типы вёрстки, HTML5, семантика, спецсимволы'},
+  {g:2, m:'2. CSS', t:'Селекторы, приоритет, свойства, псевдоклассы, переменные'},
+  {g:3, m:'3. Flexbox, SVG, BEM', t:'Flexbox, Grid, SVG, препроцессоры, BEM'},
+  {g:4, m:'4. Прототипирование', t:'Этапы, виды прототипов, Figma, Axure'},
+  {g:5, m:'5. JS: основы', t:'Переменные, типы, операторы, ввод и вывод'},
+  {g:6, m:'6. JS: строки и функции', t:'Методы строк, функции, таймеры'},
+  {g:7, m:'7. JS: массивы, объекты, ООП', t:'Массивы, объекты, циклы, прототипное ООП'},
+  {g:8, m:'8. JS: DOM и события', t:'DOM, BOM, поиск узлов, события, Drag and Drop'}
+];
+const POOLS = [{k:'all', t:'Все вопросы'}, {k:'test', t:'Из тестов'}, {k:'lec', t:'Из лекций'}, {k:'auth', t:'Код-задачи'}];
+const SRC = {test:'Из теста', lec:'Из лекций', bank:'Из банка', auth:'Код-задача'};
+const FULL_N = 50;
+const L = 'abcdefghij';
+
+
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('vrstq.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('vrstq.' + k, JSON.stringify(v)); } catch (e) {} }
+};
+
+let pool = store.get('pool', 'all');
+let wrongMap = store.get('wrong', {});
+let S = null;
+let confirmEnd = false;
+const VIEWS = ['exam', 'qa', 'theory'];
+let view = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'exam';
+let qaQ = '', qaG = 0, qaHide = store.get('qahide', false), qaX = store.get('qax', true);
+const theoryEl = document.getElementById('theory-view');
+
+const app = document.getElementById('app');
+const hdr = document.getElementById('top');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tx = v => v;
+const shuffle = a => { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
+const inPool = q => pool === 'all' || q.src === pool;
+const plural = (n, a, b, c) => { const m = n % 10, h = n % 100; return n + ' ' + (m === 1 && h !== 11 ? a : m >= 2 && m <= 4 && (h < 12 || h > 14) ? b : c); };
+const sameSet = (a, b) => a.length === b.length && a.every(x => b.includes(x));
+const grpName = g => GROUPS.find(x => x.g === g).m;
+const wrongIds = () => Object.keys(wrongMap).filter(id => wrongMap[id] > 0 && BY[id] && inPool(BY[id]));
+
+function renderPool() {
+  const n = k => BANK.filter(q => k === 'all' || q.src === k).length;
+  document.getElementById('pool').innerHTML = '<b>Пул вопросов:</b>' + POOLS.map(p =>
+    `<button type="button" data-pool="${p.k}" aria-pressed="${pool === p.k}">${p.t}<small>${n(p.k)}</small></button>`).join('');
+}
+
+function setHdr(c) { hdr.classList.toggle('slim', c === 'slim'); hdr.classList.toggle('mid', c === 'mid'); }
+
+function renderMenu() {
+  setHdr('');
+  renderPool();
+  const qs = BANK.filter(inPool);
+  const nFull = Math.min(FULL_N, qs.length);
+  const w = wrongIds().length;
+  app.innerHTML = `
+  <div class="hero">
+    <section class="big">
+      <h2>Полный пробный экзамен</h2>
+      <p>${plural(nFull, 'вопрос', 'вопроса', 'вопросов')} случайным образом из ${plural(qs.length, 'вопроса', 'вопросов', 'вопросов')} выбранного пула, по всем темам. Неверный ответ сразу подсвечивается, правильный показывается зелёным.</p>
+      <button class="cta" type="button" id="go-full">Начать экзамен на ${nFull}</button>
+    </section>
+    <section class="big">
+      <h2>Работа над ошибками</h2>
+      <p>${w ? `Сейчас в списке ${plural(w, 'вопрос', 'вопроса', 'вопросов')}, на которые вы ошиблись. Верный ответ убирает вопрос из списка.` : 'Здесь будут вопросы, на которые вы ответили неверно. Список хранится в этом браузере.'}</p>
+      <div class="row"><button class="cta" type="button" id="go-wrong" ${w ? '' : 'disabled'}>Повторить ошибки${w ? ' (' + w + ')' : ''}</button>${Object.keys(wrongMap).length ? '<button class="ghost" type="button" id="reset-wrong">Очистить</button>' : ''}</div>
+    </section>
+  </div>
+  <h3 class="sec">Мини-экзамен по темам</h3>
+  <div class="groups">${GROUPS.map(G => {
+    const n = qs.filter(q => q.g === G.g).length;
+    return `<button class="grp" type="button" data-g="${G.g}" ${n ? '' : 'disabled'}><span class="m">${G.m}</span><span class="t">${G.t}</span><span class="n">${plural(n, 'вопрос', 'вопроса', 'вопросов')}</span></button>`;
+  }).join('')}</div>
+  <p class="note">Метка «спорный» стоит у вопросов, где ответ в студенческом банке расходится с документацией. Пояснение после ответа объясняет, какой вариант выбран и почему. Фрагменты кода к вопросам показаны прямо в карточке.</p>`;
+}
+
+function start(kind, arg) {
+  let qs = BANK.filter(inPool), title;
+  if (kind === 'full') { qs = shuffle(qs).slice(0, FULL_N); title = 'Полный экзамен'; }
+  else if (kind === 'group') { qs = shuffle(qs.filter(q => q.g === arg)); title = 'Мини-экзамен: ' + grpName(arg); }
+  else if (kind === 'wrong') { qs = shuffle(wrongIds().map(id => BY[id])); title = 'Работа над ошибками'; }
+  else { qs = shuffle(arg.map(id => BY[id])); title = 'Повтор ошибок'; }
+  if (!qs.length) return;
+  S = {kind, arg: kind === 'group' ? arg : null, title, i: 0, view: 'quiz',
+       items: qs.map(q => ({id: q.id, ord: shuffle(q.o.map((_, k) => k)), sel: [], done: false, ok: null}))};
+  confirmEnd = false;
+  render();
+  window.scrollTo({top: 0});
+}
+
+function ports(curIdx, clickable) {
+  const its = S.items, blocks = [];
+  for (let b = 0; b < its.length; b += 12) {
+    blocks.push('<div class="blk">' + its.slice(b, b + 12).map((it, k) => {
+      const n = b + k, cls = it.done ? (it.ok ? 'ok' : 'bad') : (n === curIdx ? 'cur' : '');
+      const go = clickable && it.done && !it.ok;
+      return `<button type="button" class="port ${cls}${go ? ' go' : ''}" ${go ? `data-jump="${it.id}"` : 'tabindex="-1"'} title="Вопрос ${n + 1}${it.done ? (it.ok ? ': верно' : ': неверно') : ''}" aria-label="Вопрос ${n + 1}"><span class="led"></span><span class="jack"></span></button>`;
+    }).join('') + '</div>');
+  }
+  const ok = its.filter(x => x.ok === true).length;
+  return `<div class="panel" aria-label="Прогресс: ${ok} верно из ${its.length}">${blocks.join('')}<span class="lab">${ok}/${its.length}</span></div>`;
+}
+
+function exhibit(q) {
+  if (!q.code) return '';
+  return `<div class="exh"><pre>${esc(q.code)}</pre></div>`;
+}
+
+function renderQuiz() {
+  setHdr('slim');
+  const it = S.items[S.i], q = BY[it.id];
+  const ok = S.items.filter(x => x.ok === true).length, bad = S.items.filter(x => x.ok === false).length;
+  const multi = q.m;
+  const opts = it.ord.map((oi, k) => {
+    let cls = multi ? 'multi' : 'single', st = '';
+    const chosen = it.sel.includes(oi), correct = q.c.includes(oi);
+    if (it.done) {
+      if (chosen && correct) { cls += ' right'; st = 'Верно'; }
+      else if (chosen) { cls += ' wrong'; st = 'Неверно'; }
+      else if (correct) { cls += ' missed'; st = 'Правильный ответ'; }
+    } else if (chosen) cls += ' sel';
+    const mark = it.done ? (correct ? '✓' : chosen ? '✕' : '') : (chosen ? '✓' : '');
+    return `<button type="button" class="opt ${cls}" data-o="${oi}" ${it.done ? 'disabled' : ''} aria-pressed="${chosen}"><span class="mk">${mark}</span><span class="tx">${L[k]}. ${esc(tx(q.o[oi]))}</span>${st ? `<span class="st">${st}</span>` : ''}</button>`;
+  }).join('');
+  const last = S.i === S.items.length - 1;
+  let fb = '';
+  if (it.done) {
+    fb = `<div class="fb ${it.ok ? 'ok' : 'bad'}" role="status"><strong>${it.ok ? 'Верно' : 'Неверно'}</strong>${it.ok ? '' : (multi ? 'Зелёным отмечены все правильные варианты, пунктиром — пропущенные.' : 'Правильный вариант выделен зелёным.')}${q.x ? `<p>${esc(q.x)}</p>` : ''}</div>`;
+  }
+  app.innerHTML = `
+  <div class="qbar">
+    <span class="mode">${esc(S.title)}</span>
+    <span class="pos">Вопрос ${S.i + 1} из ${S.items.length}</span>
+    <span class="sc"><i><span class="dot" style="background:var(--ok)"></span>${ok}</i><i><span class="dot" style="background:var(--bad)"></span>${bad}</i></span>
+    <span class="sp"></span>
+    <button class="ghost" type="button" id="end">${confirmEnd ? 'Точно завершить?' : 'Завершить'}</button>
+  </div>
+  ${ports(S.i, false)}
+  <article class="card">
+    <div class="tags"><span class="tag ${q.src === 'test' ? 'ais' : ''}">${SRC[q.src] || 'Вопрос'}</span><span class="tag">${grpName(q.g)}</span>${q.disp ? '<span class="tag disp">спорный</span>' : ''}</div>
+    <p class="qt">${esc(tx(q.q))}</p>
+    <p class="hint">${multi ? 'Выберите один или несколько ответов и нажмите «Ответить».' : 'Выберите один ответ.'}</p>
+    ${exhibit(q)}
+    <div class="opts">${opts}</div>
+    ${fb}
+    <div class="act">
+      ${it.done ? `<button class="cta" type="button" id="next">${last ? 'Показать результат' : 'Далее'}</button>` : (multi ? `<button class="cta" type="button" id="answer" ${it.sel.length ? '' : 'disabled'}>Ответить</button>` : '')}
+      <span class="keys">Клавиши: 1–${q.o.length} выбор, Enter ${it.done ? 'далее' : 'ответить'}</span>
+    </div>
+  </article>`;
+}
+
+function grade() {
+  const it = S.items[S.i], q = BY[it.id];
+  if (it.done || !it.sel.length) return;
+  it.done = true;
+  it.ok = sameSet(it.sel, q.c);
+  if (it.ok) delete wrongMap[it.id]; else wrongMap[it.id] = (wrongMap[it.id] || 0) + 1;
+  store.set('wrong', wrongMap);
+  render();
+}
+
+function choose(oi) {
+  const it = S.items[S.i], q = BY[it.id];
+  if (it.done) return;
+  if (q.m) { it.sel = it.sel.includes(oi) ? it.sel.filter(x => x !== oi) : it.sel.concat(oi); render(); }
+  else { it.sel = [oi]; grade(); }
+}
+
+function next() {
+  if (S.i < S.items.length - 1) { S.i++; render(); window.scrollTo({top: 0}); }
+  else finish();
+}
+
+function finish() { S.view = 'res'; confirmEnd = false; render(); window.scrollTo({top: 0}); }
+
+function renderRes() {
+  setHdr('slim');
+  const its = S.items, done = its.filter(x => x.done), ok = its.filter(x => x.ok).length;
+  const pct = its.length ? Math.round(ok / its.length * 100) : 0;
+  const verdict = pct >= 85 ? 'Отличный результат' : pct >= 70 ? 'Хороший результат' : pct >= 50 ? 'Есть что подтянуть' : 'Стоит повторить материал';
+  const miss = its.filter(x => x.done && !x.ok);
+  const byG = GROUPS.map(G => { const a = done.filter(x => BY[x.id].g === G.g); return {G, n: a.length, ok: a.filter(x => x.ok).length}; }).filter(r => r.n);
+  app.innerHTML = `
+  <div class="res">
+    <div class="score">${ok}<small> / ${its.length}</small></div>
+    <div><h2>${verdict}: ${pct}%</h2><p>${esc(S.title)}. Отвечено ${done.length} из ${its.length}${done.length < its.length ? ', неотвеченные считаются ошибкой в проценте' : ''}.</p></div>
+  </div>
+  ${ports(-1, true)}
+  <div class="row" style="margin-bottom:22px">
+    ${miss.length ? `<button class="cta" type="button" id="retry">Повторить ошибки (${miss.length})</button>` : ''}
+    <button class="${miss.length ? 'ghost' : 'cta'}" type="button" id="again">Пройти заново</button>
+    <button class="ghost" type="button" id="menu">В меню</button>
+  </div>
+  ${byG.length > 1 ? `<h3 class="sec">По темам</h3><div class="bars">${byG.map(r => `<div class="br"><span>${r.G.m}</span><span class="tr"><span class="fl" style="width:${Math.round(r.ok / r.n * 100)}%;display:block"></span></span><span class="v">${r.ok} / ${r.n}</span></div>`).join('')}</div>` : ''}
+  <h3 class="sec">${miss.length ? 'Ошибки' : 'Ошибок нет'}</h3>
+  <div class="mist">${miss.map(it => { const q = BY[it.id];
+    return `<div class="mi" id="m-${it.id}"><p class="qq">${esc(tx(q.q))}</p>
+      <div>Ваш ответ:<ul class="y">${it.sel.map(o => '<li>' + esc(tx(q.o[o])) + '</li>').join('')}</ul></div>
+      <div>Правильно:<ul class="c">${q.c.map(o => '<li>' + esc(tx(q.o[o])) + '</li>').join('')}</ul></div>
+      ${q.x ? `<p class="x">${esc(q.x)}</p>` : ''}</div>`; }).join('')}</div>`;
+}
+
+const norm = t => String(t).toLowerCase().replace(/ё/g, 'е');
+const qaText = q => norm([q.q, q.code || '', ...q.o].join(' '));
+
+function renderQA() {
+  setHdr('mid');
+  renderPool();
+  app.innerHTML = `
+  <div class="qctl">
+    <input type="search" id="qa-search" placeholder="Поиск по вопросам и ответам" value="${esc(qaQ)}" aria-label="Поиск">
+    <label class="tog"><input type="checkbox" id="qa-hide" ${qaHide ? 'checked' : ''}> Скрыть ответы</label>
+    <label class="tog"><input type="checkbox" id="qa-x" ${qaX ? 'checked' : ''}> Пояснения</label>
+  </div>
+  <div class="qctl">
+    <div class="chips" role="group" aria-label="Модули">${[{g: 0, m: 'Все модули'}].concat(GROUPS).map(G => `<button type="button" class="chip" data-qg="${G.g}" aria-pressed="${qaG === G.g}">${G.m}</button>`).join('')}</div>
+    <div class="chips" role="group" aria-label="Источник">${POOLS.map(P => `<button type="button" class="chip" data-qp="${P.k}" aria-pressed="${pool === P.k}">${P.t}</button>`).join('')}</div>
+  </div>
+  <div id="qa-list"></div>`;
+  renderQAList();
+}
+
+function renderQAList() {
+  const terms = norm(qaQ).split(/\s+/).filter(Boolean);
+  const list = BANK.filter(q => inPool(q) && (!qaG || q.g === qaG) && terms.every(t => qaText(q).includes(t)))
+    .sort((a, b) => a.g - b.g || (a.src === b.src ? 0 : a.src === 'test' ? -1 : 1) || a.id.localeCompare(b.id));
+  let html = '', g = 0, n = 0;
+  for (const q of list) {
+    if (q.g !== g) { g = q.g; const G = GROUPS.find(x => x.g === g); html += `<div class="qa-g">${G.m}: ${G.t}</div>`; }
+    n++;
+    const ans = q.c.length > 1 ? '<ul>' + q.c.map(o => '<li>' + esc(tx(q.o[o])) + '</li>').join('') + '</ul>' : `<p class="one">${esc(tx(q.o[q.c[0]]))}</p>`;
+    html += `<div class="qa-r"><div class="qa-n">${n}</div><div class="qa-q"><div class="tg"><span${q.src === 'test' ? ' class="a"' : ''}>${SRC[q.src] || ''}</span>${q.m ? '<span>несколько ответов</span>' : ''}${q.disp ? '<span class="d">спорный</span>' : ''}</div>${esc(tx(q.q))}${q.code ? `<details><summary>Показать код</summary>${exhibit(q)}</details>` : ''}</div><div class="ans">${ans}${qaX && q.x ? `<p class="x">${esc(q.x)}</p>` : ''}</div></div>`;
+  }
+  const el = document.getElementById('qa-list');
+  el.innerHTML = `<p class="qcount">${plural(list.length, 'вопрос', 'вопроса', 'вопросов')}</p>` + (list.length ? `<div class="qa ${qaHide ? 'hideans' : ''}"><div class="qa-h"><div>№</div><div>Вопрос</div><div>Ответ</div></div>${html}</div>` : '<div class="qa"><p class="empty">Ничего не найдено. Попробуйте другое слово или снимите фильтр.</p></div>');
+}
+
+function buildToc() {
+  const toc = document.getElementById('toc');
+  let h = '';
+  for (const el of document.querySelectorAll('#tbody .gh, #tbody .mod')) {
+    if (el.classList.contains('gh')) h += `<b>${esc(el.querySelector('h2').textContent)}</b>`;
+    else { const t = el.querySelector('h3').firstChild.textContent.trim(); h += `<button type="button" data-mod="${el.id}">${esc(t)}</button>`; }
+  }
+  toc.innerHTML = h;
+}
+
+function render() {
+  for (const a of document.querySelectorAll('#tabs a')) { if (a.dataset.v === view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
+  theoryEl.hidden = view !== 'theory';
+  document.body.classList.toggle('v-theory', view === 'theory');
+  app.hidden = view === 'theory';
+  if (view === 'theory') { setHdr('mid'); return; }
+  if (view === 'qa') { renderQA(); return; }
+  if (!S) renderMenu();
+  else if (S.view === 'res') renderRes();
+  else renderQuiz();
+}
+
+const THEMES = {auto: 'Авто', light: 'Светлая', dark: 'Тёмная', pixel: 'Пиксель'};
+let ui = THEMES[store.get('theme', 'auto')] ? store.get('theme', 'auto') : 'auto';
+const tBtn = document.getElementById('theme-btn'), tMenu = document.getElementById('tmenu');
+function applyTheme(t) {
+  ui = t; store.set('theme', t);
+  if (t === 'auto') delete document.documentElement.dataset.ui; else document.documentElement.dataset.ui = t;
+  document.getElementById('theme-name').textContent = THEMES[t];
+  for (const b of tMenu.querySelectorAll('[data-ui]')) b.setAttribute('aria-checked', b.dataset.ui === t);
+}
+function menuOpen(open) {
+  tMenu.hidden = !open; tBtn.setAttribute('aria-expanded', open);
+  if (open) tMenu.querySelector('[aria-checked=true]')?.focus();
+}
+tBtn.addEventListener('click', e => { e.stopPropagation(); menuOpen(tMenu.hidden); });
+tMenu.addEventListener('click', e => { const b = e.target.closest('[data-ui]'); if (!b) return; applyTheme(b.dataset.ui); menuOpen(false); tBtn.focus(); });
+document.addEventListener('click', e => { if (!tMenu.hidden && !e.target.closest('.themes')) menuOpen(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !tMenu.hidden) { menuOpen(false); tBtn.focus(); } });
+applyTheme(ui);
+document.getElementById('pool').addEventListener('click', e => {
+  const b = e.target.closest('[data-pool]'); if (!b) return;
+  pool = b.dataset.pool; store.set('pool', pool); render();
+});
+app.addEventListener('click', e => {
+  const row = e.target.closest('.hideans .qa-r .ans');
+  if (row) { row.parentElement.classList.toggle('rev'); return; }
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.qg != null) { qaG = +t.dataset.qg; for (const c of app.querySelectorAll('[data-qg]')) c.setAttribute('aria-pressed', c === t); renderQAList(); return; }
+  if (t.dataset.qp) { pool = t.dataset.qp; store.set('pool', pool); for (const c of app.querySelectorAll('[data-qp]')) c.setAttribute('aria-pressed', c === t); renderQAList(); return; }
+  if (t.id === 'go-full') start('full');
+  else if (t.id === 'go-wrong') start('wrong');
+  else if (t.id === 'reset-wrong') { wrongMap = {}; store.set('wrong', wrongMap); render(); }
+  else if (t.dataset.g) start('group', +t.dataset.g);
+  else if (t.dataset.o != null) choose(+t.dataset.o);
+  else if (t.id === 'answer') grade();
+  else if (t.id === 'next') next();
+  else if (t.id === 'end') { if (confirmEnd) finish(); else { confirmEnd = true; render(); } }
+  else if (t.id === 'retry') start('retry', S.items.filter(x => x.done && !x.ok).map(x => x.id));
+  else if (t.id === 'again') start(S.kind, S.kind === 'group' ? S.arg : S.kind === 'retry' ? S.items.map(x => x.id) : undefined);
+  else if (t.id === 'menu') { S = null; render(); window.scrollTo({top: 0}); }
+  else if (t.dataset.jump) document.getElementById('m-' + t.dataset.jump)?.scrollIntoView({behavior: 'smooth', block: 'center'});
+});
+app.addEventListener('input', e => {
+  if (e.target.id === 'qa-search') { qaQ = e.target.value; renderQAList(); }
+});
+app.addEventListener('change', e => {
+  if (e.target.id === 'qa-hide') { qaHide = e.target.checked; store.set('qahide', qaHide); renderQAList(); }
+  if (e.target.id === 'qa-x') { qaX = e.target.checked; store.set('qax', qaX); renderQAList(); }
+});
+theoryEl.addEventListener('input', e => {
+  if (e.target.id !== 'gl-q') return;
+  const t = norm(e.target.value.trim());
+  for (const r of theoryEl.querySelectorAll('.gl tbody tr')) r.hidden = !!t && !norm(r.textContent).includes(t);
+});
+theoryEl.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.mod) document.getElementById(t.dataset.mod)?.scrollIntoView({behavior: 'smooth', block: 'start'});
+  if (t.dataset.start) { const g = +t.dataset.start; location.hash = '#exam'; view = 'exam'; start('group', g); }
+});
+window.addEventListener('hashchange', () => {
+  const h = location.hash.slice(1);
+  if (VIEWS.includes(h) && h !== view) { view = h; render(); window.scrollTo({top: 0}); }
+});
+document.addEventListener('keydown', e => {
+  if (view !== 'exam' || !S || S.view !== 'quiz' || e.ctrlKey || e.metaKey || e.altKey) return;
+  const it = S.items[S.i], q = BY[it.id];
+  if (/^[1-9]$/.test(e.key)) { const k = +e.key - 1; if (k < it.ord.length) { e.preventDefault(); choose(it.ord[k]); } }
+  else if (e.key === 'Enter') {
+    if (e.target.closest && e.target.closest('button')) return;
+    e.preventDefault();
+    if (it.done) next(); else if (q.m) grade();
+  }
+});
+
+buildToc();
+window.claude?.hot?.snapshot?.(() => ({S, pool}));
+const boot = d => {
+  if (d && d.pool) pool = d.pool;
+  if (d && d.S && d.S.items && d.S.items.every(x => BY[x.id])) S = d.S;
+  render();
+};
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
